@@ -27,6 +27,12 @@ struct ExercisesView: View {
                                         showingDeleteConfirm = true
                                     }
                                 }
+                                .contextMenu {
+                                    Button("Delete Exercise", systemImage: "trash", role: .destructive) {
+                                        pendingDelete = exercise
+                                        showingDeleteConfirm = true
+                                    }
+                                }
                             }
                         } header: {
                             Label(category.label, systemImage: category.symbol)
@@ -71,6 +77,7 @@ struct ExercisesView: View {
 struct ExerciseDeleteConfirmation: ViewModifier {
     @Binding var isPresented: Bool
     let exercise: Exercise?
+    var onDeleted: (() -> Void)? = nil
     @Environment(\.modelContext) private var context
 
     func body(content: Content) -> some View {
@@ -82,6 +89,8 @@ struct ExerciseDeleteConfirmation: ViewModifier {
         ) { exercise in
             Button("Delete \(exercise.name)", role: .destructive) {
                 context.delete(exercise)
+                try? context.save()
+                onDeleted?()
             }
         } message: { exercise in
             let sessions = exercise.historyEntries.count
@@ -95,8 +104,14 @@ struct ExerciseDeleteConfirmation: ViewModifier {
 }
 
 extension View {
-    func exerciseDeleteConfirmation(isPresented: Binding<Bool>, exercise: Exercise?) -> some View {
-        modifier(ExerciseDeleteConfirmation(isPresented: isPresented, exercise: exercise))
+    func exerciseDeleteConfirmation(
+        isPresented: Binding<Bool>,
+        exercise: Exercise?,
+        onDeleted: (() -> Void)? = nil
+    ) -> some View {
+        modifier(ExerciseDeleteConfirmation(
+            isPresented: isPresented, exercise: exercise, onDeleted: onDeleted
+        ))
     }
 }
 

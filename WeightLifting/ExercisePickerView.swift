@@ -31,6 +31,12 @@ struct ExercisePickerView: View {
                                         showingDeleteConfirm = true
                                     }
                                 }
+                                .contextMenu {
+                                    Button("Delete Exercise", systemImage: "trash", role: .destructive) {
+                                        pendingDelete = exercise
+                                        showingDeleteConfirm = true
+                                    }
+                                }
                             }
                         } header: {
                             Label(category.label, systemImage: category.symbol)

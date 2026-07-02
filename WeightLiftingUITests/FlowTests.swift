@@ -119,6 +119,42 @@ final class FlowTests: XCTestCase {
 
         // The row should be gone.
         XCTAssertTrue(row.waitForNonExistence(timeout: 5))
+
+        // Leave search mode so the toolbar is visible again.
+        let cancelSearch = app.buttons["Cancel"].firstMatch
+        if cancelSearch.waitForExistence(timeout: 2) {
+            cancelSearch.tap()
+        } else {
+            app.buttons["Close"].firstMatch.tap()
+        }
+
+        // Second path: delete from the exercise's detail screen menu.
+        let newExercise = app.buttons["New Exercise"].firstMatch
+        XCTAssertTrue(newExercise.waitForExistence(timeout: 5))
+        newExercise.tap()
+        XCTAssertTrue(nameField.waitForExistence(timeout: 5))
+        nameField.tap()
+        nameField.typeText("Zz Mistake")
+        app.buttons["Add"].tap()
+
+        // Search again to bring the new row on screen.
+        XCTAssertTrue(searchField.waitForExistence(timeout: 5))
+        searchField.tap()
+        searchField.typeText("Zz Mistake")
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.tap()
+        let menu = app.buttons["exerciseMenu"].firstMatch
+        XCTAssertTrue(menu.waitForExistence(timeout: 5))
+        menu.tap()
+        app.buttons["Delete Exercise"].firstMatch.tap()
+        let confirm2 = app.buttons["Delete Zz Mistake"].firstMatch
+        XCTAssertTrue(confirm2.waitForExistence(timeout: 5))
+        sleep(1)
+        confirm2.tap()
+
+        // Should pop back to the library with the exercise gone.
+        XCTAssertTrue(app.tabBars.buttons["Exercises"].waitForExistence(timeout: 5))
+        XCTAssertTrue(row.waitForNonExistence(timeout: 5))
     }
 
     private func snap(_ name: String) {

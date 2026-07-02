@@ -4,8 +4,10 @@ import Charts
 
 struct ExerciseDetailView: View {
     let exercise: Exercise
+    @Environment(\.dismiss) private var dismiss
     @State private var range: ChartRange = .sixMonths
     @State private var selectedDate: Date?
+    @State private var showingDeleteConfirm = false
 
     private var allPoints: [ProgressPoint] {
         exercise.progressPoints
@@ -95,6 +97,23 @@ struct ExerciseDetailView: View {
         }
         .navigationTitle(exercise.name)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Button("Delete Exercise", systemImage: "trash", role: .destructive) {
+                        showingDeleteConfirm = true
+                    }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                }
+                .accessibilityIdentifier("exerciseMenu")
+            }
+        }
+        .exerciseDeleteConfirmation(
+            isPresented: $showingDeleteConfirm,
+            exercise: exercise,
+            onDeleted: { dismiss() }
+        )
     }
 
     private var chart: some View {
