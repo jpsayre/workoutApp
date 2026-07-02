@@ -1,0 +1,72 @@
+import SwiftUI
+import SwiftData
+
+/// Read-only summary of a completed workout.
+struct WorkoutDetailView: View {
+    let workout: Workout
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @State private var showingDeleteConfirm = false
+
+    var body: some View {
+        List {
+            Section {
+                HStack(spacing: 10) {
+                    StatTile(label: "Exercises", value: "\(workout.exercises.count)")
+                    StatTile(label: "Sets", value: "\(workout.totalSets)")
+                    StatTile(
+                        label: "Duration",
+                        value: workout.endDate.map { Fmt.duration(from: workout.startDate, to: $0) } ?? "—"
+                    )
+                }
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+            }
+
+            ForEach(workout.sortedExercises) { entry in
+                Section {
+                    ForEach(entry.sortedSets) { set in
+                        HStack {
+                            Text("Set \(set.order + 1)")
+                                .foregroundStyle(.secondary)
+                            Spacer()
+                            Text("\(Fmt.weightLb(set.weight)) × \(set.reps)")
+                                .font(.system(.body, design: .rounded, weight: .medium))
+                        }
+                    }
+                } header: {
+                    HStack {
+                        Text(entry.exercise?.name ?? "Exercise")
+                        Spacer()
+                        if let max = entry.maxWeight {
+                            Text("Top: \(Fmt.weightLb(max))")
+                        }
+                    }
+                }
+            }
+        }
+        .navigationTitle(workout.startDate.formatted(date: .abbreviated, time: .omitted))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Button("Delete Workout", systemImage: "trash", role: .destructive) {
+                        showingDeleteConfirm = true
+                    }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                }
+            }
+        }
+        .confirmationDialog(
+            "Delete this workout? This can't be undone.",
+            isPresented: $showingDeleteConfirm,
+            titleVisibility: .visible
+        ) {
+            Button("Delete Workout", role: .destructive) {
+                context.delete(workout)
+                dismiss()
+            }
+        }
+    }
+}

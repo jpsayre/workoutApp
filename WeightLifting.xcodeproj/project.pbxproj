@@ -1,0 +1,466 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		035FC05DA23490307B90A631 /* FlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A698D16977BCD76C6FC51BC6 /* FlowTests.swift */; };
+		04A71EDF3F60C93199139BCC /* WorkoutsHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDFCA0C4C2F3B17E796D3AB2 /* WorkoutsHomeView.swift */; };
+		0A1DA1C1386D69EE5C828C84 /* ExercisePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EAA0644433DEE3D065D7B2D /* ExercisePickerView.swift */; };
+		12E9839BDF955BD96689F024 /* ActiveWorkoutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08424912EFF09FA6B10B010D /* ActiveWorkoutView.swift */; };
+		1F2A25B20873E1C3EE773AA8 /* ExerciseCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52FC6718FCA47C57EBCAFB2E /* ExerciseCard.swift */; };
+		3B1082A1938775F3B663A786 /* ExercisesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDBDBBF3E1E0F00DD9B33023 /* ExercisesView.swift */; };
+		671A8DD6DF5DE62A9D8DB9CD /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = C966793D01E44297210055E1 /* Models.swift */; };
+		6AE7811163D67FB61C42C088 /* WeightLiftingApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C187E23C18D0DFCECB1BE50 /* WeightLiftingApp.swift */; };
+		6C0495AC193EE02972F880F7 /* Helpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07990DC16AFDBDF99601B9B2 /* Helpers.swift */; };
+		6DEA85FB6D753028C323FF29 /* WorkoutDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 321120ADA997246CABBF0077 /* WorkoutDetailView.swift */; };
+		7C05DDA4CB788072C2C8AFD8 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A88AA5BB767EFFBC1941F83A /* Assets.xcassets */; };
+		D3E8BF48DBEA777436EF6912 /* ExerciseDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2C4790807BC822D10A17C18 /* ExerciseDetailView.swift */; };
+		E8B5F943D9B932258D9B1449 /* SeedData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FD6BE8C126F4A9214376696 /* SeedData.swift */; };
+		E927F8DD105EEA0ED65103ED /* BodyWeightView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F90460BA9FB8DA3D6A3EC832 /* BodyWeightView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A1318F42FDCDF299F227D321 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = EC320CBA3F19C7AA122BB32D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 919C508FD5B2082E13563B02;
+			remoteInfo = WeightLifting;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		07990DC16AFDBDF99601B9B2 /* Helpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Helpers.swift; sourceTree = "<group>"; };
+		08424912EFF09FA6B10B010D /* ActiveWorkoutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiveWorkoutView.swift; sourceTree = "<group>"; };
+		0FD6BE8C126F4A9214376696 /* SeedData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeedData.swift; sourceTree = "<group>"; };
+		1EAA0644433DEE3D065D7B2D /* ExercisePickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExercisePickerView.swift; sourceTree = "<group>"; };
+		321120ADA997246CABBF0077 /* WorkoutDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutDetailView.swift; sourceTree = "<group>"; };
+		3C652507B0102D736DF03EB3 /* WeightLifting.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WeightLifting.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		52FC6718FCA47C57EBCAFB2E /* ExerciseCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseCard.swift; sourceTree = "<group>"; };
+		8C187E23C18D0DFCECB1BE50 /* WeightLiftingApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeightLiftingApp.swift; sourceTree = "<group>"; };
+		A698D16977BCD76C6FC51BC6 /* FlowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowTests.swift; sourceTree = "<group>"; };
+		A88AA5BB767EFFBC1941F83A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		C2C4790807BC822D10A17C18 /* ExerciseDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseDetailView.swift; sourceTree = "<group>"; };
+		C966793D01E44297210055E1 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		CDBDBBF3E1E0F00DD9B33023 /* ExercisesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExercisesView.swift; sourceTree = "<group>"; };
+		D249CB5C741B3269E502BEB2 /* WeightLiftingUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = WeightLiftingUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		F90460BA9FB8DA3D6A3EC832 /* BodyWeightView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BodyWeightView.swift; sourceTree = "<group>"; };
+		FDFCA0C4C2F3B17E796D3AB2 /* WorkoutsHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutsHomeView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		014051237A4954FD8194F779 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				3C652507B0102D736DF03EB3 /* WeightLifting.app */,
+				D249CB5C741B3269E502BEB2 /* WeightLiftingUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		2107975C68D5DE9AEA7756CB /* WeightLiftingUITests */ = {
+			isa = PBXGroup;
+			children = (
+				A698D16977BCD76C6FC51BC6 /* FlowTests.swift */,
+			);
+			path = WeightLiftingUITests;
+			sourceTree = "<group>";
+		};
+		679A723709766353B1D5A863 /* WeightLifting */ = {
+			isa = PBXGroup;
+			children = (
+				08424912EFF09FA6B10B010D /* ActiveWorkoutView.swift */,
+				A88AA5BB767EFFBC1941F83A /* Assets.xcassets */,
+				F90460BA9FB8DA3D6A3EC832 /* BodyWeightView.swift */,
+				52FC6718FCA47C57EBCAFB2E /* ExerciseCard.swift */,
+				C2C4790807BC822D10A17C18 /* ExerciseDetailView.swift */,
+				1EAA0644433DEE3D065D7B2D /* ExercisePickerView.swift */,
+				CDBDBBF3E1E0F00DD9B33023 /* ExercisesView.swift */,
+				07990DC16AFDBDF99601B9B2 /* Helpers.swift */,
+				C966793D01E44297210055E1 /* Models.swift */,
+				0FD6BE8C126F4A9214376696 /* SeedData.swift */,
+				8C187E23C18D0DFCECB1BE50 /* WeightLiftingApp.swift */,
+				321120ADA997246CABBF0077 /* WorkoutDetailView.swift */,
+				FDFCA0C4C2F3B17E796D3AB2 /* WorkoutsHomeView.swift */,
+			);
+			path = WeightLifting;
+			sourceTree = "<group>";
+		};
+		809935F5CA5B460525A40A7F = {
+			isa = PBXGroup;
+			children = (
+				679A723709766353B1D5A863 /* WeightLifting */,
+				2107975C68D5DE9AEA7756CB /* WeightLiftingUITests */,
+				014051237A4954FD8194F779 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		4909FCA1F61DDC6D7AC94004 /* WeightLiftingUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4E0677473E9ED9E757FB5A6B /* Build configuration list for PBXNativeTarget "WeightLiftingUITests" */;
+			buildPhases = (
+				ED54A99967351B43343CA082 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				4DC3DC7A45F026CC81AEC47E /* PBXTargetDependency */,
+			);
+			name = WeightLiftingUITests;
+			packageProductDependencies = (
+			);
+			productName = WeightLiftingUITests;
+			productReference = D249CB5C741B3269E502BEB2 /* WeightLiftingUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		919C508FD5B2082E13563B02 /* WeightLifting */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FB90855E173817668ADB09C0 /* Build configuration list for PBXNativeTarget "WeightLifting" */;
+			buildPhases = (
+				C94DCDF933CFDA0642E7526F /* Sources */,
+				615CCDA3B818E874964431EB /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = WeightLifting;
+			packageProductDependencies = (
+			);
+			productName = WeightLifting;
+			productReference = 3C652507B0102D736DF03EB3 /* WeightLifting.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		EC320CBA3F19C7AA122BB32D /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					4909FCA1F61DDC6D7AC94004 = {
+						TestTargetID = 919C508FD5B2082E13563B02;
+					};
+					919C508FD5B2082E13563B02 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = C03DBD8CD19B3BC12C9CC736 /* Build configuration list for PBXProject "WeightLifting" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 809935F5CA5B460525A40A7F;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 014051237A4954FD8194F779 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				919C508FD5B2082E13563B02 /* WeightLifting */,
+				4909FCA1F61DDC6D7AC94004 /* WeightLiftingUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		615CCDA3B818E874964431EB /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7C05DDA4CB788072C2C8AFD8 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		C94DCDF933CFDA0642E7526F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				12E9839BDF955BD96689F024 /* ActiveWorkoutView.swift in Sources */,
+				E927F8DD105EEA0ED65103ED /* BodyWeightView.swift in Sources */,
+				1F2A25B20873E1C3EE773AA8 /* ExerciseCard.swift in Sources */,
+				D3E8BF48DBEA777436EF6912 /* ExerciseDetailView.swift in Sources */,
+				0A1DA1C1386D69EE5C828C84 /* ExercisePickerView.swift in Sources */,
+				3B1082A1938775F3B663A786 /* ExercisesView.swift in Sources */,
+				6C0495AC193EE02972F880F7 /* Helpers.swift in Sources */,
+				671A8DD6DF5DE62A9D8DB9CD /* Models.swift in Sources */,
+				E8B5F943D9B932258D9B1449 /* SeedData.swift in Sources */,
+				6AE7811163D67FB61C42C088 /* WeightLiftingApp.swift in Sources */,
+				6DEA85FB6D753028C323FF29 /* WorkoutDetailView.swift in Sources */,
+				04A71EDF3F60C93199139BCC /* WorkoutsHomeView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		ED54A99967351B43343CA082 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				035FC05DA23490307B90A631 /* FlowTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		4DC3DC7A45F026CC81AEC47E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 919C508FD5B2082E13563B02 /* WeightLifting */;
+			targetProxy = A1318F42FDCDF299F227D321 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		67C69EC5F955B5BDADDDC278 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		6E95ABA4088252C572D36129 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		9DE2D8DCD2AB6C70C73459B4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = L69S6CQYQJ;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Lift;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.jpsayre.WeightLifting;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		C8D59EF6D40ABDDA4E5143A7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.jpsayre.WeightLiftingUITests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = WeightLifting;
+			};
+			name = Debug;
+		};
+		EF346D0C4FBCBA7FFD7FAB55 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.jpsayre.WeightLiftingUITests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = WeightLifting;
+			};
+			name = Release;
+		};
+		F6C06A0F6DA2A1C921E39C95 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = L69S6CQYQJ;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Lift;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.jpsayre.WeightLifting;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		4E0677473E9ED9E757FB5A6B /* Build configuration list for PBXNativeTarget "WeightLiftingUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C8D59EF6D40ABDDA4E5143A7 /* Debug */,
+				EF346D0C4FBCBA7FFD7FAB55 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C03DBD8CD19B3BC12C9CC736 /* Build configuration list for PBXProject "WeightLifting" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				67C69EC5F955B5BDADDDC278 /* Debug */,
+				6E95ABA4088252C572D36129 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		FB90855E173817668ADB09C0 /* Build configuration list for PBXNativeTarget "WeightLifting" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9DE2D8DCD2AB6C70C73459B4 /* Debug */,
+				F6C06A0F6DA2A1C921E39C95 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = EC320CBA3F19C7AA122BB32D /* Project object */;
+}

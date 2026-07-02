@@ -1,0 +1,128 @@
+import XCTest
+
+/// Drives the core flow end-to-end and saves screenshots to /tmp/liftui-*.png
+/// so the result can be inspected outside the test runner.
+final class FlowTests: XCTestCase {
+    func testMainFlow() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-demoData"]
+        app.launch()
+
+        // Discard any active workout left over from a previous run.
+        let resume = app.staticTexts["Resume Workout"]
+        if resume.waitForExistence(timeout: 3) {
+            resume.tap()
+            app.buttons["workoutMenu"].firstMatch.tap()
+            let discard = app.buttons["Discard Workout"].firstMatch
+            XCTAssertTrue(discard.waitForExistence(timeout: 5))
+            discard.tap()
+            let confirmDiscard = app.buttons["Discard Workout"].firstMatch
+            XCTAssertTrue(confirmDiscard.waitForExistence(timeout: 5))
+            sleep(1)
+            confirmDiscard.tap()
+        }
+
+        // Start a workout.
+        let start = app.staticTexts["Start Workout"]
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        start.tap()
+        snap("01-active-empty")
+
+        // Add Bench Press from the picker.
+        app.buttons["Add Exercise"].firstMatch.tap()
+        let searchField = app.searchFields.firstMatch
+        XCTAssertTrue(searchField.waitForExistence(timeout: 5))
+        snap("02-picker")
+        searchField.tap()
+        searchField.typeText("Bench")
+        let bench = app.buttons.matching(
+            NSPredicate(format: "label CONTAINS 'Bench Press'")
+        ).firstMatch
+        XCTAssertTrue(bench.waitForExistence(timeout: 5))
+        bench.tap()
+
+        // The card should show a prefilled set and last-session history.
+        let previous = app.buttons.matching(
+            NSPredicate(format: "label BEGINSWITH 'Last:'")
+        ).firstMatch
+        XCTAssertTrue(previous.waitForExistence(timeout: 5))
+        app.buttons["Add Set"].firstMatch.tap()
+        snap("03-active-with-sets")
+
+        // Open the progress chart from the history row.
+        previous.tap()
+        let done = app.buttons["Done"].firstMatch
+        XCTAssertTrue(done.waitForExistence(timeout: 5))
+        sleep(1)
+        snap("04-exercise-chart")
+        done.tap()
+
+        // Finish the workout.
+        app.buttons["Finish"].firstMatch.tap()
+        let confirm = app.buttons["Finish Workout"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        sleep(1)
+        confirm.tap()
+
+        // Relaunch to prove the workout was really persisted as finished —
+        // a fresh launch with an active workout would show "Resume Workout".
+        app.terminate()
+        app.launchArguments = ["-demoData"]
+        app.launch()
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        XCTAssertFalse(resume.exists)
+
+        // Body weight tab.
+        app.tabBars.buttons["Body Weight"].tap()
+        sleep(1)
+        snap("05-body-weight")
+
+        // Exercise library and detail.
+        app.tabBars.buttons["Exercises"].tap()
+        let bench2 = app.staticTexts["Bench Press"].firstMatch
+        XCTAssertTrue(bench2.waitForExistence(timeout: 5))
+        snap("06-library")
+        bench2.tap()
+        let title = app.navigationBars["Bench Press"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        sleep(1)
+        snap("07-exercise-detail")
+    }
+
+    func testDeleteExercise() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        // Create a custom exercise in the library.
+        app.tabBars.buttons["Exercises"].tap()
+        app.buttons["New Exercise"].firstMatch.tap()
+        let nameField = app.textFields["Exercise name"]
+        XCTAssertTrue(nameField.waitForExistence(timeout: 5))
+        nameField.tap()
+        nameField.typeText("Zz Mistake")
+        app.buttons["Add"].tap()
+
+        // Find it via search, then swipe-to-delete with confirmation.
+        let searchField = app.searchFields.firstMatch
+        XCTAssertTrue(searchField.waitForExistence(timeout: 5))
+        searchField.tap()
+        searchField.typeText("Zz Mistake")
+        let row = app.staticTexts["Zz Mistake"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.swipeLeft()
+        snap("08-swipe-delete")
+        app.buttons["Delete"].firstMatch.tap()
+        let confirm = app.buttons["Delete Zz Mistake"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        snap("09-delete-confirm")
+        confirm.tap()
+
+        // The row should be gone.
+        XCTAssertTrue(row.waitForNonExistence(timeout: 5))
+    }
+
+    private func snap(_ name: String) {
+        let png = XCUIScreen.main.screenshot().pngRepresentation
+        try? png.write(to: URL(fileURLWithPath: "/tmp/liftui-\(name).png"))
+    }
+}
