@@ -7,20 +7,7 @@ final class FlowTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-demoData"]
         app.launch()
-
-        // Discard any active workout left over from a previous run.
-        let resume = app.staticTexts["Resume Workout"]
-        if resume.waitForExistence(timeout: 3) {
-            resume.tap()
-            app.buttons["workoutMenu"].firstMatch.tap()
-            let discard = app.buttons["Discard Workout"].firstMatch
-            XCTAssertTrue(discard.waitForExistence(timeout: 5))
-            discard.tap()
-            let confirmDiscard = app.buttons["Discard Workout"].firstMatch
-            XCTAssertTrue(confirmDiscard.waitForExistence(timeout: 5))
-            sleep(1)
-            confirmDiscard.tap()
-        }
+        discardActiveWorkoutIfAny(app)
 
         // Start a workout.
         let start = app.staticTexts["Start Workout"]
@@ -70,7 +57,7 @@ final class FlowTests: XCTestCase {
         app.launchArguments = ["-demoData"]
         app.launch()
         XCTAssertTrue(start.waitForExistence(timeout: 5))
-        XCTAssertFalse(resume.exists)
+        XCTAssertFalse(app.staticTexts["Resume Workout"].exists)
 
         // Body weight tab.
         app.tabBars.buttons["Body Weight"].tap()
@@ -155,6 +142,86 @@ final class FlowTests: XCTestCase {
         // Should pop back to the library with the exercise gone.
         XCTAssertTrue(app.tabBars.buttons["Exercises"].waitForExistence(timeout: 5))
         XCTAssertTrue(row.waitForNonExistence(timeout: 5))
+    }
+
+    func testRemoveSetAndResumeWorkout() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-demoData"]
+        app.launch()
+        discardActiveWorkoutIfAny(app)
+
+        // Start a workout with one exercise and two sets.
+        let start = app.staticTexts["Start Workout"]
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        start.tap()
+        app.buttons["Add Exercise"].firstMatch.tap()
+        let searchField = app.searchFields.firstMatch
+        XCTAssertTrue(searchField.waitForExistence(timeout: 5))
+        searchField.tap()
+        searchField.typeText("Bench Press")
+        let bench = app.buttons.matching(
+            NSPredicate(format: "label CONTAINS 'Bench Press'")
+        ).firstMatch
+        XCTAssertTrue(bench.waitForExistence(timeout: 5))
+        bench.tap()
+        let addSet = app.buttons["Add Set"].firstMatch
+        XCTAssertTrue(addSet.waitForExistence(timeout: 5))
+        addSet.tap()
+
+        // Remove one set with the row's delete button.
+        let deleteButtons = app.buttons.matching(identifier: "deleteSet")
+        XCTAssertEqual(deleteButtons.count, 2)
+        deleteButtons.firstMatch.tap()
+        sleep(1)
+        XCTAssertEqual(deleteButtons.count, 1)
+        snap("10-set-removed")
+
+        // Finish, then reopen from history and resume.
+        app.buttons["Finish"].firstMatch.tap()
+        let confirm = app.buttons["Finish Workout"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        sleep(1)
+        confirm.tap()
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+
+        // Reopen the workout we just finished — it's the only one with a
+        // single exercise and a single set.
+        let finishedRow = app.staticTexts["1 exercises · 1 sets"].firstMatch
+        XCTAssertTrue(finishedRow.waitForExistence(timeout: 5))
+        finishedRow.tap()
+        let detailMenu = app.buttons["workoutDetailMenu"].firstMatch
+        XCTAssertTrue(detailMenu.waitForExistence(timeout: 10))
+        detailMenu.tap()
+        let resumeItem = app.buttons["Resume Workout"].firstMatch
+        XCTAssertTrue(resumeItem.waitForExistence(timeout: 5))
+        resumeItem.tap()
+
+        // The screen should switch to the live workout editor.
+        XCTAssertTrue(app.buttons["Finish"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(addSet.waitForExistence(timeout: 5))
+        snap("11-resumed")
+
+        // Finish again to leave clean state.
+        app.buttons["Finish"].firstMatch.tap()
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        sleep(1)
+        confirm.tap()
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+    }
+
+    private func discardActiveWorkoutIfAny(_ app: XCUIApplication) {
+        let resume = app.staticTexts["Resume Workout"]
+        if resume.waitForExistence(timeout: 3) {
+            resume.tap()
+            app.buttons["workoutMenu"].firstMatch.tap()
+            let discard = app.buttons["Discard Workout"].firstMatch
+            XCTAssertTrue(discard.waitForExistence(timeout: 5))
+            discard.tap()
+            let confirmDiscard = app.buttons["Discard Workout"].firstMatch
+            XCTAssertTrue(confirmDiscard.waitForExistence(timeout: 5))
+            sleep(1)
+            confirmDiscard.tap()
+        }
     }
 
     private func snap(_ name: String) {

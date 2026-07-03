@@ -6,7 +6,12 @@ struct WorkoutDetailView: View {
     let workout: Workout
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Query private var allWorkouts: [Workout]
     @State private var showingDeleteConfirm = false
+
+    private var hasActiveWorkout: Bool {
+        allWorkouts.contains { $0.isActive }
+    }
 
     var body: some View {
         List {
@@ -50,12 +55,18 @@ struct WorkoutDetailView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
+                    Button("Resume Workout", systemImage: "arrow.uturn.backward") {
+                        workout.endDate = nil
+                        try? context.save()
+                    }
+                    .disabled(hasActiveWorkout)
                     Button("Delete Workout", systemImage: "trash", role: .destructive) {
                         showingDeleteConfirm = true
                     }
                 } label: {
                     Image(systemName: "ellipsis.circle")
                 }
+                .accessibilityIdentifier("workoutDetailMenu")
             }
         }
         .confirmationDialog(

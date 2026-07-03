@@ -57,11 +57,7 @@ struct WorkoutsHomeView: View {
             }
             .navigationTitle("Workouts")
             .navigationDestination(for: Workout.self) { workout in
-                if workout.isActive {
-                    ActiveWorkoutView(workout: workout)
-                } else {
-                    WorkoutDetailView(workout: workout)
-                }
+                WorkoutRouteView(workout: workout)
             }
         }
     }
@@ -111,6 +107,21 @@ struct WorkoutsHomeView: View {
     private func delete(_ offsets: IndexSet, in group: [Workout]) {
         for index in offsets {
             context.delete(group[index])
+        }
+    }
+}
+
+/// Routes a workout to the live editor or the read-only summary. Because
+/// this view observes the model, resuming a finished workout switches the
+/// pushed screen to the editor in place.
+struct WorkoutRouteView: View {
+    let workout: Workout
+
+    var body: some View {
+        if workout.isActive {
+            ActiveWorkoutView(workout: workout)
+        } else {
+            WorkoutDetailView(workout: workout)
         }
     }
 }

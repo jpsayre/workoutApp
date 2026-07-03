@@ -162,6 +162,19 @@ struct SetRow: View {
             WeightStepper(value: $set.weight)
             Spacer(minLength: 0)
             RepsStepper(value: $set.reps)
+
+            Button {
+                onDelete()
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(.tertiary)
+                    .frame(width: 26, height: 38)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel("Delete Set")
+            .accessibilityIdentifier("deleteSet")
         }
         .contextMenu {
             Button("Delete Set", systemImage: "trash", role: .destructive) {
@@ -186,6 +199,7 @@ struct WeightStepper: View {
                 Text("lb")
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
+                    .fixedSize()
             }
             stepButton("plus") { value = min(2000, value + 5) }
         }
@@ -220,6 +234,7 @@ struct RepsStepper: View {
                 Text("reps")
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
+                    .fixedSize()
             }
             stepButton("plus") { value = min(999, value + 1) }
         }
