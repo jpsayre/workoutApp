@@ -226,15 +226,15 @@ struct RepsStepper: View {
     }
 }
 
-/// Hold/carry time in seconds, stepped in 15s increments.
+/// Hold/carry time in seconds, stepped in 5s increments.
 struct DurationStepper: View {
     @Binding var value: Int
 
     var body: some View {
         StepperShell(
             label: "sec",
-            onMinus: { value = max(0, value - 15) },
-            onPlus: { value = min(36000, value + 15) }
+            onMinus: { value = max(0, value - 5) },
+            onPlus: { value = min(36000, value + 5) }
         ) {
             TextField("0", value: $value, format: .number)
                 .keyboardType(.numberPad)

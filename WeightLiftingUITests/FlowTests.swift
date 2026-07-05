@@ -252,7 +252,15 @@ final class FlowTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["DE-LOAD"].firstMatch.waitForExistence(timeout: 5))
         snap("14-deload-tagged")
 
+        // Open the tagged workout: the detail shows a de-load banner row.
+        app.staticTexts["DE-LOAD"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["De-load workout"].waitForExistence(timeout: 5))
+        sleep(1)
+        snap("15-deload-detail")
+        app.navigationBars.buttons.firstMatch.tap()
+
         // Turn de-load back off.
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
         toggle.tap()
         XCTAssertTrue(banner.waitForNonExistence(timeout: 5))
     }

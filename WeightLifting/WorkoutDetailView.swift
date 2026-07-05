@@ -20,7 +20,12 @@ struct WorkoutDetailView: View {
                     Label("De-load workout", systemImage: "snowflake")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(.blue)
-                        .listRowBackground(Color.blue.opacity(0.1))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+                        .background(Color.blue.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
                 }
                 HStack(spacing: 10) {
                     StatTile(label: "Exercises", value: "\(workout.exercises.count)")
@@ -32,6 +37,7 @@ struct WorkoutDetailView: View {
                 }
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
             }
 
             ForEach(workout.sortedExercises) { entry in
