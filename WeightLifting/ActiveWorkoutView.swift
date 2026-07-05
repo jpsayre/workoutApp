@@ -123,6 +123,9 @@ struct ActiveWorkoutView: View {
         )
         set.workoutExercise = entry
         context.insert(set)
+        // Save immediately so new models get permanent IDs — an autosave ID
+        // swap mid-session changes ForEach identity and drops row UI state.
+        try? context.save()
     }
 
     private func remove(_ entry: WorkoutExercise) {

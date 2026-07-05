@@ -11,6 +11,7 @@ struct ExerciseCard: View {
     @Environment(\.modelContext) private var context
     @Environment(\.accent) private var accent
     @State private var showingDetail = false
+    @State private var timerSet: SetEntry?
 
     private var exercise: Exercise? { entry.exercise }
     private var previousEntry: WorkoutExercise? {
@@ -27,10 +28,10 @@ struct ExerciseCard: View {
                     SetRow(
                         set: set,
                         index: index + 1,
-                        tracksDuration: entry.tracksDuration
-                    ) {
-                        delete(set)
-                    }
+                        tracksDuration: entry.tracksDuration,
+                        onTimer: { timerSet = set },
+                        onDelete: { delete(set) }
+                    )
                 }
             }
 
@@ -38,6 +39,10 @@ struct ExerciseCard: View {
         }
         .padding(16)
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18))
+        .sheet(item: $timerSet) { set in
+            DurationTimerView(set: set, exerciseName: exercise?.name ?? "Exercise")
+                .presentationDetents([.medium, .large])
+        }
         .sheet(isPresented: $showingDetail) {
             if let exercise {
                 NavigationStack {
@@ -140,6 +145,9 @@ struct ExerciseCard: View {
         )
         set.workoutExercise = entry
         context.insert(set)
+        // Save immediately so the set's persistentModelID is permanent —
+        // an autosave ID swap mid-session recreates rows and drops UI state.
+        try? context.save()
     }
 
     private func delete(_ set: SetEntry) {
@@ -150,20 +158,39 @@ struct ExerciseCard: View {
     }
 }
 
-/// A single set: index badge, weight stepper, then reps or duration.
+/// A single set: index badge (a timer button for duration sets),
+/// weight stepper, then reps or duration.
 struct SetRow: View {
     @Bindable var set: SetEntry
     let index: Int
     let tracksDuration: Bool
+    var onTimer: () -> Void
     var onDelete: () -> Void
+
+    @Environment(\.accent) private var accent
 
     var body: some View {
         HStack(spacing: 10) {
-            Text("\(index)")
-                .font(.system(.subheadline, design: .rounded, weight: .bold))
-                .foregroundStyle(.secondary)
-                .frame(width: 26, height: 26)
-                .background(Color(.tertiarySystemFill), in: Circle())
+            if tracksDuration {
+                Button {
+                    onTimer()
+                } label: {
+                    Image(systemName: "play.circle.fill")
+                        .font(.system(size: 26))
+                        .foregroundStyle(accent)
+                        .frame(width: 26, height: 26)
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel("Start Timer")
+                .accessibilityIdentifier("startTimer")
+            } else {
+                Text("\(index)")
+                    .font(.system(.subheadline, design: .rounded, weight: .bold))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 26, height: 26)
+                    .background(Color(.tertiarySystemFill), in: Circle())
+            }
 
             WeightStepper(value: $set.weight)
             Spacer(minLength: 0)
@@ -187,6 +214,11 @@ struct SetRow: View {
             .accessibilityIdentifier("deleteSet")
         }
         .contextMenu {
+            if tracksDuration {
+                Button("Start Timer", systemImage: "timer") {
+                    onTimer()
+                }
+            }
             Button("Delete Set", systemImage: "trash", role: .destructive) {
                 onDelete()
             }

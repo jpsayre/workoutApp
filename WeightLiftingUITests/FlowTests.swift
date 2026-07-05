@@ -265,6 +265,79 @@ final class FlowTests: XCTestCase {
         XCTAssertTrue(banner.waitForNonExistence(timeout: 5))
     }
 
+    func testDurationTimer() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-demoData"]
+        app.launch()
+        discardActiveWorkoutIfAny(app)
+
+        // Start a workout with a duration exercise (created by the de-load
+        // test on this store; create it if this store hasn't seen one).
+        app.staticTexts["Start Workout"].firstMatch.tap()
+        app.buttons["Add Exercise"].firstMatch.tap()
+        let searchField = app.searchFields.firstMatch
+        XCTAssertTrue(searchField.waitForExistence(timeout: 5))
+        searchField.tap()
+        searchField.typeText("Zz Hold")
+        let hold = app.buttons.matching(
+            NSPredicate(format: "label CONTAINS 'Zz Hold'")
+        ).firstMatch
+        if hold.waitForExistence(timeout: 3) {
+            hold.tap()
+        } else {
+            app.buttons["New"].firstMatch.tap()
+            let nameField = app.textFields["Exercise name"]
+            XCTAssertTrue(nameField.waitForExistence(timeout: 5))
+            nameField.tap()
+            nameField.typeText("Zz Hold")
+            app.buttons["Duration"].firstMatch.tap()
+            app.buttons["Add"].firstMatch.tap()
+        }
+
+        // Open the timer from the set row's play button.
+        let play = app.buttons["startTimer"].firstMatch
+        XCTAssertTrue(play.waitForExistence(timeout: 5))
+        play.tap()
+        let startButton = app.buttons["Start"].firstMatch
+        XCTAssertTrue(startButton.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.switches["chimeToggle"].firstMatch.exists)
+        sleep(1)
+        snap("16-timer-ready")
+
+        // Run for a moment, pause, and log the elapsed time to the set.
+        startButton.tap()
+
+        // First start on a fresh install triggers the notification
+        // permission alert; allow it so the chime backup can schedule.
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let allow = springboard.buttons["Allow"].firstMatch
+        if allow.waitForExistence(timeout: 3) {
+            allow.tap()
+        }
+
+        sleep(2)
+        snap("17-timer-running")
+        let pauseButton = app.buttons["Pause"].firstMatch
+        XCTAssertTrue(pauseButton.waitForExistence(timeout: 5))
+        pauseButton.tap()
+        let save = app.buttons["saveElapsed"].firstMatch
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        snap("18-timer-paused")
+        save.tap()
+        XCTAssertTrue(app.buttons["Add Set"].firstMatch.waitForExistence(timeout: 5))
+
+        // Clean up: discard this workout.
+        app.buttons["workoutMenu"].firstMatch.tap()
+        let discard = app.buttons["Discard Workout"].firstMatch
+        XCTAssertTrue(discard.waitForExistence(timeout: 5))
+        discard.tap()
+        let confirmDiscard = app.buttons["Discard Workout"].firstMatch
+        XCTAssertTrue(confirmDiscard.waitForExistence(timeout: 5))
+        sleep(1)
+        confirmDiscard.tap()
+        XCTAssertTrue(app.staticTexts["Start Workout"].firstMatch.waitForExistence(timeout: 5))
+    }
+
     private func discardActiveWorkoutIfAny(_ app: XCUIApplication) {
         let resume = app.staticTexts["Resume Workout"]
         if resume.waitForExistence(timeout: 3) {

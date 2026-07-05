@@ -18,6 +18,7 @@
 		6C0495AC193EE02972F880F7 /* Helpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07990DC16AFDBDF99601B9B2 /* Helpers.swift */; };
 		6DEA85FB6D753028C323FF29 /* WorkoutDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 321120ADA997246CABBF0077 /* WorkoutDetailView.swift */; };
 		7C05DDA4CB788072C2C8AFD8 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A88AA5BB767EFFBC1941F83A /* Assets.xcassets */; };
+		91B31DC04164D064E17EC81C /* DurationTimerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15EF7B471318C3843608C9D2 /* DurationTimerView.swift */; };
 		D3E8BF48DBEA777436EF6912 /* ExerciseDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2C4790807BC822D10A17C18 /* ExerciseDetailView.swift */; };
 		E8B5F943D9B932258D9B1449 /* SeedData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FD6BE8C126F4A9214376696 /* SeedData.swift */; };
 		E927F8DD105EEA0ED65103ED /* BodyWeightView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F90460BA9FB8DA3D6A3EC832 /* BodyWeightView.swift */; };
@@ -37,9 +38,10 @@
 		07990DC16AFDBDF99601B9B2 /* Helpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Helpers.swift; sourceTree = "<group>"; };
 		08424912EFF09FA6B10B010D /* ActiveWorkoutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiveWorkoutView.swift; sourceTree = "<group>"; };
 		0FD6BE8C126F4A9214376696 /* SeedData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeedData.swift; sourceTree = "<group>"; };
+		15EF7B471318C3843608C9D2 /* DurationTimerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DurationTimerView.swift; sourceTree = "<group>"; };
 		1EAA0644433DEE3D065D7B2D /* ExercisePickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExercisePickerView.swift; sourceTree = "<group>"; };
 		321120ADA997246CABBF0077 /* WorkoutDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutDetailView.swift; sourceTree = "<group>"; };
-		3C652507B0102D736DF03EB3 /* WeightLifting.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WeightLifting.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3C652507B0102D736DF03EB3 /* WeightLifting.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = WeightLifting.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		52FC6718FCA47C57EBCAFB2E /* ExerciseCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseCard.swift; sourceTree = "<group>"; };
 		8C187E23C18D0DFCECB1BE50 /* WeightLiftingApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeightLiftingApp.swift; sourceTree = "<group>"; };
 		A698D16977BCD76C6FC51BC6 /* FlowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowTests.swift; sourceTree = "<group>"; };
@@ -76,6 +78,7 @@
 				08424912EFF09FA6B10B010D /* ActiveWorkoutView.swift */,
 				A88AA5BB767EFFBC1941F83A /* Assets.xcassets */,
 				F90460BA9FB8DA3D6A3EC832 /* BodyWeightView.swift */,
+				15EF7B471318C3843608C9D2 /* DurationTimerView.swift */,
 				52FC6718FCA47C57EBCAFB2E /* ExerciseCard.swift */,
 				C2C4790807BC822D10A17C18 /* ExerciseDetailView.swift */,
 				1EAA0644433DEE3D065D7B2D /* ExercisePickerView.swift */,
@@ -193,6 +196,7 @@
 			files = (
 				12E9839BDF955BD96689F024 /* ActiveWorkoutView.swift in Sources */,
 				E927F8DD105EEA0ED65103ED /* BodyWeightView.swift in Sources */,
+				91B31DC04164D064E17EC81C /* DurationTimerView.swift in Sources */,
 				1F2A25B20873E1C3EE773AA8 /* ExerciseCard.swift in Sources */,
 				D3E8BF48DBEA777436EF6912 /* ExerciseDetailView.swift in Sources */,
 				0A1DA1C1386D69EE5C828C84 /* ExercisePickerView.swift in Sources */,
@@ -352,7 +356,6 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = L69S6CQYQJ;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Lift;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -413,7 +416,6 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = L69S6CQYQJ;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Lift;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
