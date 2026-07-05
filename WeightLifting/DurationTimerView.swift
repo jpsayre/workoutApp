@@ -10,6 +10,7 @@ struct DurationTimerView: View {
     let exerciseName: String
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
     @Environment(\.accent) private var accent
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage("timerChimeEnabled") private var chimeEnabled = true
@@ -47,7 +48,7 @@ struct DurationTimerView: View {
                 VStack(spacing: 4) {
                     Text(exerciseName)
                         .font(.headline)
-                    Text("Goal \(Fmt.seconds(set.seconds))")
+                    Text("Goal \(Fmt.seconds(Int(goal)))")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
@@ -149,6 +150,7 @@ struct DurationTimerView: View {
                 if pausedRemaining != nil, elapsed >= 1, !completed {
                     Button("Log \(Fmt.seconds(Int(elapsed.rounded()))) & close") {
                         set.seconds = max(1, Int(elapsed.rounded()))
+                        try? context.save()
                         dismiss()
                     }
                     .accessibilityIdentifier("saveElapsed")

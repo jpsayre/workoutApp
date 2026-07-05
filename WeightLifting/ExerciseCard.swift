@@ -104,8 +104,10 @@ struct ExerciseCard: View {
                     Text("First time — no history yet")
                 }
                 Spacer(minLength: 4)
-                if let best = exercise?.bestDisplay {
-                    Text("Best: \(best)")
+                // The target to beat: best from previous workouts only, so it
+                // doesn't move when today's sets pass it (matches the trophy).
+                if let baseline = prBaseline {
+                    Text("Best: \(entry.tracksDuration ? Fmt.seconds(Int(baseline)) : Fmt.weightLb(baseline))")
                         .fontWeight(.semibold)
                 }
                 Image(systemName: "chevron.right")
@@ -157,9 +159,12 @@ struct ExerciseCard: View {
 
     private func delete(_ set: SetEntry) {
         context.delete(set)
-        for (index, remaining) in entry.sortedSets.enumerated() where remaining !== set {
+        // Renumber against a list that excludes the deleted set — the
+        // relationship array may still contain it until the save lands.
+        for (index, remaining) in entry.sortedSets.filter({ $0 !== set }).enumerated() {
             remaining.order = index
         }
+        try? context.save()
     }
 }
 

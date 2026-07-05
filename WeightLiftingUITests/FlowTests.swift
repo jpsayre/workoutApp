@@ -34,12 +34,19 @@ final class FlowTests: XCTestCase {
         ).firstMatch
         XCTAssertTrue(previous.waitForExistence(timeout: 5))
         app.buttons["Add Set"].firstMatch.tap()
+        sleep(1)
         snap("03-active-with-sets")
 
         // Bumping the weight above the all-time best earns a live PR trophy.
+        // Bump every set by one step so the heaviest one must beat the old
+        // best, whichever row the query resolves first.
         let prBadge = app.images["prBadge"].firstMatch
         XCTAssertFalse(prBadge.exists)
-        app.buttons["lb-plus"].firstMatch.tap()
+        let plusButtons = app.buttons.matching(identifier: "lb-plus")
+        plusButtons.element(boundBy: 0).tap()
+        plusButtons.element(boundBy: 1).tap()
+        sleep(1)
+        snap("03a-post-bump")
         XCTAssertTrue(prBadge.waitForExistence(timeout: 5))
         snap("03b-pr-badge")
 

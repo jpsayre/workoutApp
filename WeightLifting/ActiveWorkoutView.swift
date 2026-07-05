@@ -130,9 +130,12 @@ struct ActiveWorkoutView: View {
 
     private func remove(_ entry: WorkoutExercise) {
         context.delete(entry)
-        for (index, remaining) in workout.sortedExercises.enumerated() {
+        // Renumber against a list that excludes the deleted entry — the
+        // relationship array may still contain it until the save lands.
+        for (index, remaining) in workout.sortedExercises.filter({ $0 !== entry }).enumerated() {
             remaining.order = index
         }
+        try? context.save()
     }
 
     private func finish() {

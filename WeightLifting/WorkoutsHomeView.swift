@@ -122,6 +122,7 @@ struct WorkoutsHomeView: View {
         for index in offsets {
             context.delete(group[index])
         }
+        try? context.save()
     }
 }
 

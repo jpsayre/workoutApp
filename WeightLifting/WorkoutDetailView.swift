@@ -88,6 +88,7 @@ struct WorkoutDetailView: View {
         ) {
             Button("Delete Workout", role: .destructive) {
                 context.delete(workout)
+                try? context.save()
                 dismiss()
             }
         }

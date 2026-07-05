@@ -142,6 +142,7 @@ struct NewExerciseSheet: View {
                             tracksDuration: tracksDuration
                         )
                         context.insert(exercise)
+                        try? context.save()
                         dismiss()
                         onCreate(exercise)
                     }

@@ -89,13 +89,21 @@ struct ExerciseDetailView: View {
                     .pickerStyle(.segmented)
                     .listRowSeparator(.hidden)
 
-                    chart
-                        .frame(height: 240)
-                        .listRowSeparator(.hidden)
-
-                    if points.contains(where: { $0.isDeload || $0.isPR }) {
-                        chartLegend
+                    if points.isEmpty {
+                        Text("No sessions in this range")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, minHeight: 120)
                             .listRowSeparator(.hidden)
+                    } else {
+                        chart
+                            .frame(height: 240)
+                            .listRowSeparator(.hidden)
+
+                        if points.contains(where: { $0.isDeload || $0.isPR }) {
+                            chartLegend
+                                .listRowSeparator(.hidden)
+                        }
                     }
                 }
             }

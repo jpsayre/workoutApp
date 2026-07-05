@@ -87,9 +87,17 @@ struct BodyWeightView: View {
                         .pickerStyle(.segmented)
                         .listRowSeparator(.hidden)
 
-                        chart
-                            .frame(height: 220)
-                            .listRowSeparator(.hidden)
+                        if chartEntries.isEmpty {
+                            Text("No weigh-ins in this range")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                                .frame(maxWidth: .infinity, minHeight: 120)
+                                .listRowSeparator(.hidden)
+                        } else {
+                            chart
+                                .frame(height: 220)
+                                .listRowSeparator(.hidden)
+                        }
                     }
 
                     Section("Entries") {
@@ -105,6 +113,7 @@ struct BodyWeightView: View {
                             for index in offsets {
                                 context.delete(entries[index])
                             }
+                            try? context.save()
                         }
                     }
                 }
@@ -194,6 +203,7 @@ struct BodyWeightView: View {
     private func logWeight() {
         guard let weight = newWeight, weight > 0 else { return }
         context.insert(BodyWeightEntry(weight: weight))
+        try? context.save()
         newWeight = nil
         entryFocused = false
     }
