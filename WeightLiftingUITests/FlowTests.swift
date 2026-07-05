@@ -338,6 +338,40 @@ final class FlowTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Start Workout"].firstMatch.waitForExistence(timeout: 5))
     }
 
+    func testCalendar() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-demoData"]
+        app.launch()
+        discardActiveWorkoutIfAny(app)
+
+        app.tabBars.buttons["Calendar"].tap()
+
+        // Find a day with a workout dot, paging back a few months if the
+        // current month happens to be empty.
+        let dottedDays = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH 'calendarDay-'")
+        )
+        var found = dottedDays.firstMatch.waitForExistence(timeout: 5)
+        var hops = 0
+        while !found && hops < 4 {
+            app.buttons["previousMonth"].firstMatch.tap()
+            found = dottedDays.firstMatch.waitForExistence(timeout: 2)
+            hops += 1
+        }
+        XCTAssertTrue(found)
+        snap("19-calendar")
+
+        // Tapping lands on the workout log directly, or on a day list
+        // first when that day has multiple workouts.
+        dottedDays.firstMatch.tap()
+        let detailMenu = app.buttons["workoutDetailMenu"].firstMatch
+        if !detailMenu.waitForExistence(timeout: 5) {
+            app.cells.firstMatch.tap()
+            XCTAssertTrue(detailMenu.waitForExistence(timeout: 5))
+        }
+        snap("20-calendar-workout")
+    }
+
     private func discardActiveWorkoutIfAny(_ app: XCUIApplication) {
         let resume = app.staticTexts["Resume Workout"]
         if resume.waitForExistence(timeout: 3) {

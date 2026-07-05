@@ -42,6 +42,11 @@ struct RootTabView: View {
                 .tabItem {
                     Label("Body Weight", systemImage: "scalemass.fill")
                 }
+            CalendarView()
+                .withDeloadBanner(deloadMode)
+                .tabItem {
+                    Label("Calendar", systemImage: "calendar")
+                }
         }
         .tint(accent)
         .environment(\.accent, accent)

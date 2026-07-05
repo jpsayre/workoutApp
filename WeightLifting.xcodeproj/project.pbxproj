@@ -22,6 +22,7 @@
 		D3E8BF48DBEA777436EF6912 /* ExerciseDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2C4790807BC822D10A17C18 /* ExerciseDetailView.swift */; };
 		E8B5F943D9B932258D9B1449 /* SeedData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FD6BE8C126F4A9214376696 /* SeedData.swift */; };
 		E927F8DD105EEA0ED65103ED /* BodyWeightView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F90460BA9FB8DA3D6A3EC832 /* BodyWeightView.swift */; };
+		EF4941EA0E9ACB466563C443 /* CalendarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A424478A8372911C03700916 /* CalendarView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -44,6 +45,7 @@
 		3C652507B0102D736DF03EB3 /* WeightLifting.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = WeightLifting.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		52FC6718FCA47C57EBCAFB2E /* ExerciseCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseCard.swift; sourceTree = "<group>"; };
 		8C187E23C18D0DFCECB1BE50 /* WeightLiftingApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeightLiftingApp.swift; sourceTree = "<group>"; };
+		A424478A8372911C03700916 /* CalendarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarView.swift; sourceTree = "<group>"; };
 		A698D16977BCD76C6FC51BC6 /* FlowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowTests.swift; sourceTree = "<group>"; };
 		A88AA5BB767EFFBC1941F83A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		C2C4790807BC822D10A17C18 /* ExerciseDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseDetailView.swift; sourceTree = "<group>"; };
@@ -78,6 +80,7 @@
 				08424912EFF09FA6B10B010D /* ActiveWorkoutView.swift */,
 				A88AA5BB767EFFBC1941F83A /* Assets.xcassets */,
 				F90460BA9FB8DA3D6A3EC832 /* BodyWeightView.swift */,
+				A424478A8372911C03700916 /* CalendarView.swift */,
 				15EF7B471318C3843608C9D2 /* DurationTimerView.swift */,
 				52FC6718FCA47C57EBCAFB2E /* ExerciseCard.swift */,
 				C2C4790807BC822D10A17C18 /* ExerciseDetailView.swift */,
@@ -196,6 +199,7 @@
 			files = (
 				12E9839BDF955BD96689F024 /* ActiveWorkoutView.swift in Sources */,
 				E927F8DD105EEA0ED65103ED /* BodyWeightView.swift in Sources */,
+				EF4941EA0E9ACB466563C443 /* CalendarView.swift in Sources */,
 				91B31DC04164D064E17EC81C /* DurationTimerView.swift in Sources */,
 				1F2A25B20873E1C3EE773AA8 /* ExerciseCard.swift in Sources */,
 				D3E8BF48DBEA777436EF6912 /* ExerciseDetailView.swift in Sources */,
