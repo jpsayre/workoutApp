@@ -13,6 +13,14 @@ struct ExerciseDetailView: View {
 
     private var tracksDuration: Bool { exercise.tracksDuration }
 
+    /// Chart colors are semantic (red = normal, blue = de-load), so they use
+    /// the brand asset directly rather than the mode-dependent accent.
+    private let brand = Color("AccentColor")
+
+    private var prIDs: Set<PersistentIdentifier> {
+        Set(allPoints.filter(\.isPR).map(\.id))
+    }
+
     private var allPoints: [ProgressPoint] {
         exercise.progressPoints
     }
@@ -84,6 +92,11 @@ struct ExerciseDetailView: View {
                     chart
                         .frame(height: 240)
                         .listRowSeparator(.hidden)
+
+                    if points.contains(where: { $0.isDeload || $0.isPR }) {
+                        chartLegend
+                            .listRowSeparator(.hidden)
+                    }
                 }
             }
 
@@ -94,6 +107,15 @@ struct ExerciseDetailView: View {
                             HStack {
                                 Text((entry.workout?.startDate ?? .now).formatted(date: .abbreviated, time: .omitted))
                                     .font(.subheadline.weight(.medium))
+                                if prIDs.contains(entry.persistentModelID) {
+                                    Label("PR", systemImage: "trophy.fill")
+                                        .font(.caption2.weight(.bold))
+                                        .foregroundStyle(.orange)
+                                        .labelStyle(.titleAndIcon)
+                                        .padding(.horizontal, 5)
+                                        .padding(.vertical, 1)
+                                        .background(.orange.opacity(0.15), in: Capsule())
+                                }
                                 Spacer()
                                 if let best = entry.bestDisplay {
                                     Text(best)
@@ -147,14 +169,21 @@ struct ExerciseDetailView: View {
                 )
                 .interpolationMethod(.monotone)
                 .lineStyle(StrokeStyle(lineWidth: 2))
-                .foregroundStyle(accent)
+                .foregroundStyle(brand)
 
                 PointMark(
                     x: .value("Date", point.date),
                     y: .value(tracksDuration ? "Longest hold" : "Max weight", point.value)
                 )
-                .symbolSize(point.id == selectedPoint?.id ? 90 : 36)
-                .foregroundStyle(accent)
+                .symbolSize(point.id == selectedPoint?.id ? 90 : point.isPR ? 60 : 36)
+                .foregroundStyle(point.isDeload ? Color.blue : brand)
+                .annotation(position: .top, spacing: 3) {
+                    if point.isPR {
+                        Image(systemName: "trophy.fill")
+                            .font(.system(size: 9))
+                            .foregroundStyle(.orange)
+                    }
+                }
             }
 
             if let selected = selectedPoint {
@@ -198,5 +227,30 @@ struct ExerciseDetailView: View {
             }
         }
         .padding(.top, 28)
+    }
+
+    private var chartLegend: some View {
+        HStack(spacing: 16) {
+            if points.contains(where: \.isDeload) {
+                HStack(spacing: 5) {
+                    Circle().fill(brand).frame(width: 6, height: 6)
+                    Text("Normal")
+                }
+                HStack(spacing: 5) {
+                    Circle().fill(Color.blue).frame(width: 6, height: 6)
+                    Text("De-load")
+                }
+            }
+            if points.contains(where: \.isPR) {
+                HStack(spacing: 5) {
+                    Image(systemName: "trophy.fill")
+                        .font(.system(size: 8))
+                        .foregroundStyle(.orange)
+                    Text("PR")
+                }
+            }
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
     }
 }

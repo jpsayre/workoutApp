@@ -17,6 +17,10 @@ struct ExerciseCard: View {
     private var previousEntry: WorkoutExercise? {
         exercise?.lastEntry(excluding: workout)
     }
+    /// All-time best from previous workouts — beat it and the row earns a trophy.
+    private var prBaseline: Double? {
+        exercise?.bestValueBefore(workout)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -29,6 +33,7 @@ struct ExerciseCard: View {
                         set: set,
                         index: index + 1,
                         tracksDuration: entry.tracksDuration,
+                        prBaseline: prBaseline,
                         onTimer: { timerSet = set },
                         onDelete: { delete(set) }
                     )
@@ -164,32 +169,53 @@ struct SetRow: View {
     @Bindable var set: SetEntry
     let index: Int
     let tracksDuration: Bool
+    let prBaseline: Double?
     var onTimer: () -> Void
     var onDelete: () -> Void
 
     @Environment(\.accent) private var accent
 
+    /// Live PR: this set beats the best of every previous workout.
+    private var isPR: Bool {
+        guard let prBaseline else { return false }
+        let value = tracksDuration ? Double(set.seconds) : set.weight
+        return value > prBaseline
+    }
+
     var body: some View {
         HStack(spacing: 10) {
-            if tracksDuration {
-                Button {
-                    onTimer()
-                } label: {
-                    Image(systemName: "play.circle.fill")
-                        .font(.system(size: 26))
-                        .foregroundStyle(accent)
+            Group {
+                if tracksDuration {
+                    Button {
+                        onTimer()
+                    } label: {
+                        Image(systemName: "play.circle.fill")
+                            .font(.system(size: 26))
+                            .foregroundStyle(accent)
+                            .frame(width: 26, height: 26)
+                            .contentShape(Circle())
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel("Start Timer")
+                    .accessibilityIdentifier("startTimer")
+                } else {
+                    Text("\(index)")
+                        .font(.system(.subheadline, design: .rounded, weight: .bold))
+                        .foregroundStyle(.secondary)
                         .frame(width: 26, height: 26)
-                        .contentShape(Circle())
+                        .background(Color(.tertiarySystemFill), in: Circle())
                 }
-                .buttonStyle(.borderless)
-                .accessibilityLabel("Start Timer")
-                .accessibilityIdentifier("startTimer")
-            } else {
-                Text("\(index)")
-                    .font(.system(.subheadline, design: .rounded, weight: .bold))
-                    .foregroundStyle(.secondary)
-                    .frame(width: 26, height: 26)
-                    .background(Color(.tertiarySystemFill), in: Circle())
+            }
+            .overlay(alignment: .topTrailing) {
+                if isPR {
+                    Image(systemName: "trophy.fill")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(.orange)
+                        .padding(2)
+                        .background(Color(.secondarySystemGroupedBackground), in: Circle())
+                        .offset(x: 7, y: -7)
+                        .accessibilityIdentifier("prBadge")
+                }
             }
 
             WeightStepper(value: $set.weight)
@@ -310,5 +336,6 @@ struct StepperShell<Field: View>: View {
         }
         .buttonStyle(.borderless)
         .foregroundStyle(accent)
+        .accessibilityIdentifier("\(label)-\(symbol)")
     }
 }

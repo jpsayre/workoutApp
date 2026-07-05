@@ -36,6 +36,13 @@ final class FlowTests: XCTestCase {
         app.buttons["Add Set"].firstMatch.tap()
         snap("03-active-with-sets")
 
+        // Bumping the weight above the all-time best earns a live PR trophy.
+        let prBadge = app.images["prBadge"].firstMatch
+        XCTAssertFalse(prBadge.exists)
+        app.buttons["lb-plus"].firstMatch.tap()
+        XCTAssertTrue(prBadge.waitForExistence(timeout: 5))
+        snap("03b-pr-badge")
+
         // Open the progress chart from the history row.
         previous.tap()
         let done = app.buttons["Done"].firstMatch
@@ -360,6 +367,14 @@ final class FlowTests: XCTestCase {
         }
         XCTAssertTrue(found)
         snap("19-calendar")
+
+        // Weekly volume card sits below the grid.
+        XCTAssertTrue(app.staticTexts["Weekly Volume"].waitForExistence(timeout: 5))
+        app.swipeUp()
+        sleep(1)
+        snap("21-weekly-volume")
+        app.swipeDown()
+        sleep(1)
 
         // Tapping lands on the workout log directly, or on a day list
         // first when that day has multiple workouts.

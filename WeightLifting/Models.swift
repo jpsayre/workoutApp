@@ -160,6 +160,9 @@ struct ProgressPoint: Identifiable {
     /// Tooltip text, e.g. "205 lb × 6" or "1:30".
     let detail: String
     let summary: String
+    /// True when this session beat every earlier session.
+    let isPR: Bool
+    let isDeload: Bool
 }
 
 extension Exercise {
@@ -198,10 +201,25 @@ extension Exercise {
             .max()
     }
 
-    /// One point per workout: the heaviest set (or longest hold) of that session.
+    /// Best single value logged in any workout other than the given one —
+    /// the bar a set must clear to count as a live PR.
+    func bestValueBefore(_ workout: Workout?) -> Double? {
+        let sets = entries
+            .filter { $0.workout?.persistentModelID != workout?.persistentModelID }
+            .flatMap(\.sets)
+        if tracksDuration {
+            return sets.map(\.seconds).filter { $0 > 0 }.max().map(Double.init)
+        }
+        return sets.map(\.weight).filter { $0 > 0 }.max()
+    }
+
+    /// One point per workout: the heaviest set (or longest hold) of that
+    /// session, oldest first, with PR sessions flagged as they happened.
     var progressPoints: [ProgressPoint] {
-        historyEntries.compactMap { entry -> ProgressPoint? in
-            guard let workout = entry.workout, let best = entry.bestValue else { return nil }
+        var runningMax: Double?
+        var points: [ProgressPoint] = []
+        for entry in historyEntries.reversed() {
+            guard let workout = entry.workout, let best = entry.bestValue else { continue }
             let detail: String
             if tracksDuration {
                 detail = Fmt.seconds(Int(best))
@@ -209,14 +227,19 @@ extension Exercise {
                 let bestReps = entry.sets.filter { $0.weight == best }.map(\.reps).max() ?? 0
                 detail = "\(Fmt.weightLb(best)) × \(bestReps)"
             }
-            return ProgressPoint(
+            // The first session ever isn't a "PR" — only beating history is.
+            let isPR = runningMax.map { best > $0 } ?? false
+            runningMax = max(best, runningMax ?? best)
+            points.append(ProgressPoint(
                 id: entry.persistentModelID,
                 date: workout.startDate,
                 value: best,
                 detail: detail,
-                summary: entry.setsSummary
-            )
+                summary: entry.setsSummary,
+                isPR: isPR,
+                isDeload: workout.isDeload
+            ))
         }
-        .sorted { $0.date < $1.date }
+        return points
     }
 }
