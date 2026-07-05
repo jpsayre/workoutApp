@@ -16,6 +16,12 @@ struct WorkoutDetailView: View {
     var body: some View {
         List {
             Section {
+                if workout.isDeload {
+                    Label("De-load workout", systemImage: "snowflake")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.blue)
+                        .listRowBackground(Color.blue.opacity(0.1))
+                }
                 HStack(spacing: 10) {
                     StatTile(label: "Exercises", value: "\(workout.exercises.count)")
                     StatTile(label: "Sets", value: "\(workout.totalSets)")
@@ -35,7 +41,7 @@ struct WorkoutDetailView: View {
                             Text("Set \(set.order + 1)")
                                 .foregroundStyle(.secondary)
                             Spacer()
-                            Text("\(Fmt.weightLb(set.weight)) × \(set.reps)")
+                            Text(set.display(asDuration: entry.tracksDuration))
                                 .font(.system(.body, design: .rounded, weight: .medium))
                         }
                     }
@@ -43,8 +49,8 @@ struct WorkoutDetailView: View {
                     HStack {
                         Text(entry.exercise?.name ?? "Exercise")
                         Spacer()
-                        if let max = entry.maxWeight {
-                            Text("Top: \(Fmt.weightLb(max))")
+                        if let best = entry.bestDisplay {
+                            Text("Top: \(best)")
                         }
                     }
                 }

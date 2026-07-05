@@ -3,6 +3,8 @@ import SwiftData
 
 struct WorkoutsHomeView: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.accent) private var accent
+    @AppStorage("deloadMode") private var deloadMode = false
     @Query(sort: \Workout.startDate, order: .reverse) private var workouts: [Workout]
     @State private var path: [Workout] = []
 
@@ -56,6 +58,17 @@ struct WorkoutsHomeView: View {
                 }
             }
             .navigationTitle("Workouts")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        deloadMode.toggle()
+                    } label: {
+                        Image(systemName: deloadMode ? "snowflake.circle.fill" : "snowflake")
+                    }
+                    .accessibilityLabel(deloadMode ? "Turn off de-load mode" : "Turn on de-load mode")
+                    .accessibilityIdentifier("deloadToggle")
+                }
+            }
             .navigationDestination(for: Workout.self) { workout in
                 WorkoutRouteView(workout: workout)
             }
@@ -68,6 +81,7 @@ struct WorkoutsHomeView: View {
                 path.append(active)
             } else {
                 let workout = Workout()
+                workout.isDeload = deloadMode
                 context.insert(workout)
                 path.append(workout)
             }
@@ -94,7 +108,7 @@ struct WorkoutsHomeView: View {
             .padding(20)
             .background(
                 LinearGradient(
-                    colors: [.accentColor, .accentColor.opacity(0.75)],
+                    colors: [accent, accent.opacity(0.75)],
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
                 ),
@@ -138,6 +152,9 @@ struct WorkoutRow: View {
             HStack {
                 Text(workout.startDate.formatted(.dateTime.weekday(.wide).month(.abbreviated).day()))
                     .font(.headline)
+                if workout.isDeload {
+                    DeloadChip()
+                }
                 Spacer()
                 if let end = workout.endDate {
                     Text(Fmt.duration(from: workout.startDate, to: end))
@@ -156,5 +173,16 @@ struct WorkoutRow: View {
             }
         }
         .padding(.vertical, 2)
+    }
+}
+
+struct DeloadChip: View {
+    var body: some View {
+        Text("DE-LOAD")
+            .font(.caption2.weight(.bold))
+            .foregroundStyle(.blue)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(.blue.opacity(0.15), in: Capsule())
     }
 }

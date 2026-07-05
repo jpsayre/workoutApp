@@ -6,10 +6,20 @@ enum Seeder {
         let count = (try? context.fetchCount(FetchDescriptor<Exercise>())) ?? 0
         guard count == 0 else { return }
         for (name, category) in library {
-            context.insert(Exercise(name: name, category: category))
+            context.insert(Exercise(
+                name: name,
+                category: category,
+                tracksDuration: durationExercises.contains(name)
+            ))
         }
         try? context.save()
     }
+
+    /// Seeded exercises that log time instead of reps.
+    private static let durationExercises: Set<String> = [
+        "Plank", "Side Plank", "Farmer's Carry", "Suitcase Carry",
+        "Bird Dog", "Dead Bug",
+    ]
 
     /// Populates sample history when launched with "-demoData" (simulator
     /// screenshots / manual testing). No-op if any workout already exists.

@@ -5,9 +5,13 @@ import Charts
 struct ExerciseDetailView: View {
     let exercise: Exercise
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
+    @Environment(\.accent) private var accent
     @State private var range: ChartRange = .sixMonths
     @State private var selectedDate: Date?
     @State private var showingDeleteConfirm = false
+
+    private var tracksDuration: Bool { exercise.tracksDuration }
 
     private var allPoints: [ProgressPoint] {
         exercise.progressPoints
@@ -26,10 +30,14 @@ struct ExerciseDetailView: View {
     }
 
     private var yDomain: ClosedRange<Double> {
-        let weights = points.map(\.maxWeight)
-        guard let min = weights.min(), let max = weights.max() else { return 0...100 }
-        let pad = Swift.max((max - min) * 0.15, 10)
+        let values = points.map(\.value)
+        guard let min = values.min(), let max = values.max() else { return 0...100 }
+        let pad = Swift.max((max - min) * 0.15, tracksDuration ? 15 : 10)
         return Swift.max(0, min - pad)...(max + pad)
+    }
+
+    private func axisLabel(_ value: Double) -> String {
+        tracksDuration ? Fmt.seconds(Int(value)) : Fmt.weight(value)
     }
 
     var body: some View {
@@ -37,20 +45,27 @@ struct ExerciseDetailView: View {
             Section {
                 HStack(spacing: 10) {
                     StatTile(
-                        label: "Best",
-                        value: exercise.allTimeMaxWeight.map(Fmt.weightLb) ?? "—"
+                        label: tracksDuration ? "Best hold" : "Best",
+                        value: exercise.bestDisplay ?? "—"
                     )
-                    StatTile(
-                        label: "Est. 1RM",
-                        value: exercise.estimatedOneRepMax.map { Fmt.weightLb($0.rounded()) } ?? "—"
-                    )
+                    if tracksDuration {
+                        StatTile(
+                            label: "Last",
+                            value: exercise.historyEntries.first?.bestDisplay ?? "—"
+                        )
+                    } else {
+                        StatTile(
+                            label: "Est. 1RM",
+                            value: exercise.estimatedOneRepMax.map { Fmt.weightLb($0.rounded()) } ?? "—"
+                        )
+                    }
                     StatTile(label: "Sessions", value: "\(allPoints.count)")
                 }
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
             }
 
-            Section("Max weight per session") {
+            Section(tracksDuration ? "Longest hold per session" : "Max weight per session") {
                 if allPoints.isEmpty {
                     ContentUnavailableView(
                         "No sets logged yet",
@@ -80,8 +95,8 @@ struct ExerciseDetailView: View {
                                 Text((entry.workout?.startDate ?? .now).formatted(date: .abbreviated, time: .omitted))
                                     .font(.subheadline.weight(.medium))
                                 Spacer()
-                                if let max = entry.maxWeight {
-                                    Text(Fmt.weightLb(max))
+                                if let best = entry.bestDisplay {
+                                    Text(best)
                                         .font(.subheadline)
                                         .foregroundStyle(.secondary)
                                 }
@@ -100,6 +115,13 @@ struct ExerciseDetailView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
+                    Button(
+                        tracksDuration ? "Track Weight & Reps" : "Track Duration",
+                        systemImage: tracksDuration ? "scalemass" : "timer"
+                    ) {
+                        exercise.tracksDuration.toggle()
+                        try? context.save()
+                    }
                     Button("Delete Exercise", systemImage: "trash", role: .destructive) {
                         showingDeleteConfirm = true
                     }
@@ -121,18 +143,18 @@ struct ExerciseDetailView: View {
             ForEach(points) { point in
                 LineMark(
                     x: .value("Date", point.date),
-                    y: .value("Max weight", point.maxWeight)
+                    y: .value(tracksDuration ? "Longest hold" : "Max weight", point.value)
                 )
                 .interpolationMethod(.monotone)
                 .lineStyle(StrokeStyle(lineWidth: 2))
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(accent)
 
                 PointMark(
                     x: .value("Date", point.date),
-                    y: .value("Max weight", point.maxWeight)
+                    y: .value(tracksDuration ? "Longest hold" : "Max weight", point.value)
                 )
                 .symbolSize(point.id == selectedPoint?.id ? 90 : 36)
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(accent)
             }
 
             if let selected = selectedPoint {
@@ -144,7 +166,7 @@ struct ExerciseDetailView: View {
                         overflowResolution: .init(x: .fit(to: .chart), y: .disabled)
                     ) {
                         VStack(spacing: 2) {
-                            Text(Fmt.weightLb(selected.maxWeight) + " × \(selected.bestReps)")
+                            Text(selected.detail)
                                 .font(.footnote.weight(.semibold))
                             Text(selected.date.formatted(date: .abbreviated, time: .omitted))
                                 .font(.caption2)
@@ -160,9 +182,13 @@ struct ExerciseDetailView: View {
         .chartYScale(domain: yDomain)
         .chartXSelection(value: $selectedDate)
         .chartYAxis {
-            AxisMarks(position: .trailing) { _ in
+            AxisMarks(position: .trailing) { value in
                 AxisGridLine().foregroundStyle(.quaternary)
-                AxisValueLabel()
+                AxisValueLabel {
+                    if let v = value.as(Double.self) {
+                        Text(axisLabel(v))
+                    }
+                }
             }
         }
         .chartXAxis {

@@ -117,11 +117,19 @@ extension View {
 
 struct ExerciseLibraryRow: View {
     let exercise: Exercise
+    @Environment(\.accent) private var accent
 
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text(exercise.name)
+                HStack(spacing: 4) {
+                    Text(exercise.name)
+                    if exercise.tracksDuration {
+                        Image(systemName: "timer")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
                 if let last = exercise.historyEntries.first?.workout?.startDate {
                     Text("Last: \(last.formatted(date: .abbreviated, time: .omitted))")
                         .font(.caption)
@@ -129,10 +137,10 @@ struct ExerciseLibraryRow: View {
                 }
             }
             Spacer()
-            if let best = exercise.allTimeMaxWeight {
-                Text(Fmt.weightLb(best))
+            if let best = exercise.bestDisplay {
+                Text(best)
                     .font(.system(.subheadline, design: .rounded, weight: .semibold))
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(accent)
             }
         }
     }

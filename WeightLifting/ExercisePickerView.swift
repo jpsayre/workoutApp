@@ -81,18 +81,24 @@ struct ExercisePickerView: View {
 
 struct ExercisePickerRow: View {
     let exercise: Exercise
+    @Environment(\.accent) private var accent
 
     var body: some View {
         HStack {
             Text(exercise.name)
+            if exercise.tracksDuration {
+                Image(systemName: "timer")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             Spacer()
-            if let best = exercise.allTimeMaxWeight {
-                Text(Fmt.weightLb(best))
+            if let best = exercise.bestDisplay {
+                Text(best)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
             Image(systemName: "plus.circle.fill")
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(accent)
         }
         .contentShape(Rectangle())
     }
@@ -103,6 +109,7 @@ struct NewExerciseSheet: View {
     @Environment(\.modelContext) private var context
     @State private var name = ""
     @State private var category: ExerciseCategory = .push
+    @State private var tracksDuration = false
     var onCreate: (Exercise) -> Void
 
     var body: some View {
@@ -114,6 +121,11 @@ struct NewExerciseSheet: View {
                         Text(category.label).tag(category)
                     }
                 }
+                Picker("Track", selection: $tracksDuration) {
+                    Text("Weight & Reps").tag(false)
+                    Text("Duration").tag(true)
+                }
+                .pickerStyle(.segmented)
             }
             .navigationTitle("New Exercise")
             .navigationBarTitleDisplayMode(.inline)
@@ -126,7 +138,8 @@ struct NewExerciseSheet: View {
                         let exercise = Exercise(
                             name: name.trimmingCharacters(in: .whitespaces),
                             category: category,
-                            isCustom: true
+                            isCustom: true,
+                            tracksDuration: tracksDuration
                         )
                         context.insert(exercise)
                         dismiss()

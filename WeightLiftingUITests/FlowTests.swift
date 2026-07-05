@@ -209,6 +209,54 @@ final class FlowTests: XCTestCase {
         XCTAssertTrue(start.waitForExistence(timeout: 5))
     }
 
+    func testDeloadModeAndDurationExercise() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-demoData"]
+        app.launch()
+        discardActiveWorkoutIfAny(app)
+
+        // Reset de-load mode if a previous run left it on, then turn it on.
+        let toggle = app.buttons["deloadToggle"].firstMatch
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        let banner = app.staticTexts["deloadBanner"]
+        if banner.exists {
+            toggle.tap()
+            XCTAssertTrue(banner.waitForNonExistence(timeout: 5))
+        }
+        toggle.tap()
+        XCTAssertTrue(banner.waitForExistence(timeout: 5))
+        snap("12-deload-on")
+
+        // Start a workout and add a custom duration-tracked exercise.
+        app.staticTexts["Start Workout"].firstMatch.tap()
+        app.buttons["Add Exercise"].firstMatch.tap()
+        XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 5))
+        app.buttons["New"].firstMatch.tap()
+        let nameField = app.textFields["Exercise name"]
+        XCTAssertTrue(nameField.waitForExistence(timeout: 5))
+        nameField.tap()
+        nameField.typeText("Zz Hold")
+        app.buttons["Duration"].firstMatch.tap()
+        app.buttons["Add"].firstMatch.tap()
+
+        // The prefilled set should show a seconds field.
+        XCTAssertTrue(app.staticTexts["sec"].firstMatch.waitForExistence(timeout: 5))
+        snap("13-duration-set")
+
+        // Finish; the workout should be tagged de-load in history.
+        app.buttons["Finish"].firstMatch.tap()
+        let confirm = app.buttons["Finish Workout"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        sleep(1)
+        confirm.tap()
+        XCTAssertTrue(app.staticTexts["DE-LOAD"].firstMatch.waitForExistence(timeout: 5))
+        snap("14-deload-tagged")
+
+        // Turn de-load back off.
+        toggle.tap()
+        XCTAssertTrue(banner.waitForNonExistence(timeout: 5))
+    }
+
     private func discardActiveWorkoutIfAny(_ app: XCUIApplication) {
         let resume = app.staticTexts["Resume Workout"]
         if resume.waitForExistence(timeout: 3) {

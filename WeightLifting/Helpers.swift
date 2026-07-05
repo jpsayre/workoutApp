@@ -12,6 +12,12 @@ enum Fmt {
         weight(value) + " lb"
     }
 
+    /// "45s" under a minute, "1:30" above.
+    static func seconds(_ value: Int) -> String {
+        if value < 60 { return "\(value)s" }
+        return String(format: "%d:%02d", value / 60, value % 60)
+    }
+
     static func duration(from start: Date, to end: Date) -> String {
         let seconds = Int(end.timeIntervalSince(start))
         let hours = seconds / 3600
@@ -19,6 +25,12 @@ enum Fmt {
         if hours > 0 { return "\(hours)h \(minutes)m" }
         return "\(minutes)m"
     }
+}
+
+extension EnvironmentValues {
+    /// App-wide accent: the brand red normally, blue during a de-load week.
+    /// Views use this instead of Color.accentColor so de-load can retint them.
+    @Entry var accent: Color = .accentColor
 }
 
 extension View {

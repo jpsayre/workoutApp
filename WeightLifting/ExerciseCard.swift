@@ -9,6 +9,7 @@ struct ExerciseCard: View {
     var onRemove: () -> Void
 
     @Environment(\.modelContext) private var context
+    @Environment(\.accent) private var accent
     @State private var showingDetail = false
 
     private var exercise: Exercise? { entry.exercise }
@@ -23,7 +24,11 @@ struct ExerciseCard: View {
 
             VStack(spacing: 8) {
                 ForEach(Array(entry.sortedSets.enumerated()), id: \.element.persistentModelID) { index, set in
-                    SetRow(set: set, index: index + 1) {
+                    SetRow(
+                        set: set,
+                        index: index + 1,
+                        tracksDuration: entry.tracksDuration
+                    ) {
                         delete(set)
                     }
                 }
@@ -54,7 +59,7 @@ struct ExerciseCard: View {
                     .font(.headline)
                 Text(exercise?.category.label ?? "")
                     .font(.caption.weight(.medium))
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(accent)
             }
             Spacer()
             Menu {
@@ -89,8 +94,8 @@ struct ExerciseCard: View {
                     Text("First time — no history yet")
                 }
                 Spacer(minLength: 4)
-                if let best = exercise?.allTimeMaxWeight {
-                    Text("Best: \(Fmt.weightLb(best))")
+                if let best = exercise?.bestDisplay {
+                    Text("Best: \(best)")
                         .fontWeight(.semibold)
                 }
                 Image(systemName: "chevron.right")
@@ -121,17 +126,17 @@ struct ExerciseCard: View {
     private func addSet() {
         let sets = entry.sortedSets
         // Prefer this session's last set; fall back to the previous session's
-        // set at the same position, then its last set.
+        // set at the same position, then its first set.
         let previousSets = previousEntry?.sortedSets ?? []
-        let template = sets.last
-            ?? previousSets.first
-            ?? nil
+        let template = sets.last ?? previousSets.first
         let fromHistory = previousSets.indices.contains(sets.count) ? previousSets[sets.count] : nil
+        let duration = entry.tracksDuration
 
         let set = SetEntry(
             order: sets.count,
-            weight: fromHistory?.weight ?? template?.weight ?? 45,
-            reps: fromHistory?.reps ?? template?.reps ?? 8
+            weight: fromHistory?.weight ?? template?.weight ?? (duration ? 0 : 45),
+            reps: fromHistory?.reps ?? template?.reps ?? 8,
+            seconds: fromHistory?.seconds ?? template?.seconds ?? (duration ? 30 : 0)
         )
         set.workoutExercise = entry
         context.insert(set)
@@ -145,10 +150,11 @@ struct ExerciseCard: View {
     }
 }
 
-/// A single set: index badge, weight stepper, reps stepper.
+/// A single set: index badge, weight stepper, then reps or duration.
 struct SetRow: View {
     @Bindable var set: SetEntry
     let index: Int
+    let tracksDuration: Bool
     var onDelete: () -> Void
 
     var body: some View {
@@ -161,7 +167,11 @@ struct SetRow: View {
 
             WeightStepper(value: $set.weight)
             Spacer(minLength: 0)
-            RepsStepper(value: $set.reps)
+            if tracksDuration {
+                DurationStepper(value: $set.seconds)
+            } else {
+                RepsStepper(value: $set.reps)
+            }
 
             Button {
                 onDelete()
@@ -188,34 +198,15 @@ struct WeightStepper: View {
     @Binding var value: Double
 
     var body: some View {
-        HStack(spacing: 2) {
-            stepButton("minus") { value = max(0, value - 5) }
-            VStack(spacing: 0) {
-                TextField("0", value: $value, format: .number.precision(.fractionLength(0...1)))
-                    .keyboardType(.decimalPad)
-                    .multilineTextAlignment(.center)
-                    .font(.system(.body, design: .rounded, weight: .semibold))
-                    .frame(width: 58)
-                Text("lb")
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
-                    .fixedSize()
-            }
-            stepButton("plus") { value = min(2000, value + 5) }
+        StepperShell(
+            label: "lb",
+            onMinus: { value = max(0, value - 5) },
+            onPlus: { value = min(2000, value + 5) }
+        ) {
+            TextField("0", value: $value, format: .number.precision(.fractionLength(0...1)))
+                .keyboardType(.decimalPad)
+                .frame(width: 58)
         }
-        .padding(.vertical, 4)
-        .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 10))
-    }
-
-    private func stepButton(_ symbol: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.footnote.weight(.bold))
-                .frame(width: 34, height: 38)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.borderless)
-        .foregroundStyle(Color.accentColor)
     }
 }
 
@@ -223,20 +214,56 @@ struct RepsStepper: View {
     @Binding var value: Int
 
     var body: some View {
+        StepperShell(
+            label: "reps",
+            onMinus: { value = max(0, value - 1) },
+            onPlus: { value = min(999, value + 1) }
+        ) {
+            TextField("0", value: $value, format: .number)
+                .keyboardType(.numberPad)
+                .frame(width: 40)
+        }
+    }
+}
+
+/// Hold/carry time in seconds, stepped in 15s increments.
+struct DurationStepper: View {
+    @Binding var value: Int
+
+    var body: some View {
+        StepperShell(
+            label: "sec",
+            onMinus: { value = max(0, value - 15) },
+            onPlus: { value = min(36000, value + 15) }
+        ) {
+            TextField("0", value: $value, format: .number)
+                .keyboardType(.numberPad)
+                .frame(width: 44)
+        }
+    }
+}
+
+/// Shared -/+ capsule around a numeric field.
+struct StepperShell<Field: View>: View {
+    let label: String
+    let onMinus: () -> Void
+    let onPlus: () -> Void
+    @ViewBuilder var field: Field
+    @Environment(\.accent) private var accent
+
+    var body: some View {
         HStack(spacing: 2) {
-            stepButton("minus") { value = max(0, value - 1) }
+            stepButton("minus", action: onMinus)
             VStack(spacing: 0) {
-                TextField("0", value: $value, format: .number)
-                    .keyboardType(.numberPad)
+                field
                     .multilineTextAlignment(.center)
                     .font(.system(.body, design: .rounded, weight: .semibold))
-                    .frame(width: 40)
-                Text("reps")
+                Text(label)
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
                     .fixedSize()
             }
-            stepButton("plus") { value = min(999, value + 1) }
+            stepButton("plus", action: onPlus)
         }
         .padding(.vertical, 4)
         .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 10))
@@ -250,6 +277,6 @@ struct RepsStepper: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)
-        .foregroundStyle(Color.accentColor)
+        .foregroundStyle(accent)
     }
 }

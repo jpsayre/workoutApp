@@ -5,6 +5,8 @@ struct ActiveWorkoutView: View {
     @Bindable var workout: Workout
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accent) private var accent
+    @AppStorage("deloadMode") private var deloadMode = false
     @State private var showingPicker = false
     @State private var showingFinishConfirm = false
     @State private var showingDiscardConfirm = false
@@ -80,7 +82,7 @@ struct ActiveWorkoutView: View {
                     .monospacedDigit()
             } icon: {
                 Image(systemName: "timer")
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(accent)
             }
             .font(.system(.headline, design: .rounded))
             Spacer()
@@ -115,8 +117,9 @@ struct ActiveWorkoutView: View {
         let previousFirst = exercise.lastEntry(excluding: workout)?.sortedSets.first
         let set = SetEntry(
             order: 0,
-            weight: previousFirst?.weight ?? 45,
-            reps: previousFirst?.reps ?? 8
+            weight: previousFirst?.weight ?? (exercise.tracksDuration ? 0 : 45),
+            reps: previousFirst?.reps ?? 8,
+            seconds: previousFirst?.seconds ?? (exercise.tracksDuration ? 30 : 0)
         )
         set.workoutExercise = entry
         context.insert(set)
@@ -135,6 +138,7 @@ struct ActiveWorkoutView: View {
             context.delete(entry)
         }
         workout.endDate = .now
+        workout.isDeload = deloadMode
         try? context.save()
         dismiss()
     }

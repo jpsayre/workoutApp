@@ -24,6 +24,9 @@ final class Exercise {
     var name: String
     var categoryRaw: String
     var isCustom: Bool
+    /// Duration-based exercises (plank holds, carries) log seconds instead
+    /// of reps. Default keeps existing stores migrating cleanly.
+    var tracksDuration: Bool = false
 
     @Relationship(deleteRule: .cascade, inverse: \WorkoutExercise.exercise)
     var entries: [WorkoutExercise] = []
@@ -33,10 +36,11 @@ final class Exercise {
         set { categoryRaw = newValue.rawValue }
     }
 
-    init(name: String, category: ExerciseCategory, isCustom: Bool = false) {
+    init(name: String, category: ExerciseCategory, isCustom: Bool = false, tracksDuration: Bool = false) {
         self.name = name
         self.categoryRaw = category.rawValue
         self.isCustom = isCustom
+        self.tracksDuration = tracksDuration
     }
 }
 
@@ -44,6 +48,8 @@ final class Exercise {
 final class Workout {
     var startDate: Date
     var endDate: Date?
+    /// Tagged from the app-wide de-load toggle when the workout is finished.
+    var isDeload: Bool = false
 
     @Relationship(deleteRule: .cascade, inverse: \WorkoutExercise.workout)
     var exercises: [WorkoutExercise] = []
@@ -72,6 +78,8 @@ final class WorkoutExercise {
     @Relationship(deleteRule: .cascade, inverse: \SetEntry.workoutExercise)
     var sets: [SetEntry] = []
 
+    var tracksDuration: Bool { exercise?.tracksDuration ?? false }
+
     var sortedSets: [SetEntry] {
         sets.sorted { $0.order < $1.order }
     }
@@ -80,8 +88,23 @@ final class WorkoutExercise {
         sets.map(\.weight).filter { $0 > 0 }.max()
     }
 
+    var maxSeconds: Int? {
+        sets.map(\.seconds).filter { $0 > 0 }.max()
+    }
+
+    /// The headline number for this session: heaviest set, or longest hold.
+    var bestValue: Double? {
+        tracksDuration ? maxSeconds.map(Double.init) : maxWeight
+    }
+
+    var bestDisplay: String? {
+        if tracksDuration { return maxSeconds.map(Fmt.seconds) }
+        return maxWeight.map(Fmt.weightLb)
+    }
+
     var setsSummary: String {
-        sortedSets.map { "\(Fmt.weight($0.weight))×\($0.reps)" }.joined(separator: "  ")
+        let duration = tracksDuration
+        return sortedSets.map { $0.display(asDuration: duration) }.joined(separator: "  ")
     }
 
     init(order: Int, exercise: Exercise) {
@@ -95,12 +118,24 @@ final class SetEntry {
     var order: Int
     var weight: Double
     var reps: Int
+    /// Hold/carry time for duration-based exercises.
+    var seconds: Int = 0
     var workoutExercise: WorkoutExercise?
 
-    init(order: Int, weight: Double, reps: Int) {
+    /// "185×8" for rep sets; "1:30" or "45×1:30" (weighted) for duration sets.
+    func display(asDuration: Bool) -> String {
+        if asDuration {
+            let time = Fmt.seconds(seconds)
+            return weight > 0 ? "\(Fmt.weight(weight))×\(time)" : time
+        }
+        return "\(Fmt.weight(weight))×\(reps)"
+    }
+
+    init(order: Int, weight: Double, reps: Int, seconds: Int = 0) {
         self.order = order
         self.weight = weight
         self.reps = reps
+        self.seconds = seconds
     }
 }
 
@@ -120,8 +155,10 @@ final class BodyWeightEntry {
 struct ProgressPoint: Identifiable {
     let id: PersistentIdentifier
     let date: Date
-    let maxWeight: Double
-    let bestReps: Int
+    /// Max weight in lb, or longest hold in seconds.
+    let value: Double
+    /// Tooltip text, e.g. "205 lb × 6" or "1:30".
+    let detail: String
     let summary: String
 }
 
@@ -143,25 +180,40 @@ extension Exercise {
         entries.flatMap(\.sets).map(\.weight).filter { $0 > 0 }.max()
     }
 
+    var allTimeMaxSeconds: Int? {
+        entries.flatMap(\.sets).map(\.seconds).filter { $0 > 0 }.max()
+    }
+
+    /// "205 lb" or "1:30" depending on how the exercise is tracked.
+    var bestDisplay: String? {
+        if tracksDuration { return allTimeMaxSeconds.map(Fmt.seconds) }
+        return allTimeMaxWeight.map(Fmt.weightLb)
+    }
+
     /// Epley estimate from the best single set (weight * (1 + reps/30)).
     var estimatedOneRepMax: Double? {
-        let best = entries.flatMap(\.sets)
+        entries.flatMap(\.sets)
             .filter { $0.weight > 0 && $0.reps > 0 }
             .map { $0.weight * (1 + Double($0.reps) / 30) }
             .max()
-        return best
     }
 
-    /// One point per workout: the heaviest set of that session.
+    /// One point per workout: the heaviest set (or longest hold) of that session.
     var progressPoints: [ProgressPoint] {
         historyEntries.compactMap { entry -> ProgressPoint? in
-            guard let workout = entry.workout, let max = entry.maxWeight else { return nil }
-            let bestSet = entry.sets.filter { $0.weight == max }.map(\.reps).max() ?? 0
+            guard let workout = entry.workout, let best = entry.bestValue else { return nil }
+            let detail: String
+            if tracksDuration {
+                detail = Fmt.seconds(Int(best))
+            } else {
+                let bestReps = entry.sets.filter { $0.weight == best }.map(\.reps).max() ?? 0
+                detail = "\(Fmt.weightLb(best)) × \(bestReps)"
+            }
             return ProgressPoint(
                 id: entry.persistentModelID,
                 date: workout.startDate,
-                maxWeight: max,
-                bestReps: bestSet,
+                value: best,
+                detail: detail,
                 summary: entry.setsSummary
             )
         }
