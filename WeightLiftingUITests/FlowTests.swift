@@ -50,6 +50,25 @@ final class FlowTests: XCTestCase {
         XCTAssertTrue(prBadge.waitForExistence(timeout: 5))
         snap("03b-pr-badge")
 
+        // Enable 2.5 lb steps from the card menu; one tap should land on .5.
+        let smallSteps = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == '2.5 lb Steps'")).firstMatch
+        app.buttons["exerciseCardMenu"].firstMatch.tap()
+        XCTAssertTrue(smallSteps.waitForExistence(timeout: 5))
+        sleep(1)
+        smallSteps.tap()
+        plusButtons.element(boundBy: 0).tap()
+        sleep(1)
+        let weightField = app.textFields.element(boundBy: 0)
+        XCTAssertTrue((weightField.value as? String)?.hasSuffix(".5") == true)
+        snap("03c-small-increments")
+        // Step back to a whole number and restore 5 lb steps for next runs.
+        plusButtons.element(boundBy: 0).tap()
+        app.buttons["exerciseCardMenu"].firstMatch.tap()
+        XCTAssertTrue(smallSteps.waitForExistence(timeout: 5))
+        sleep(1)
+        smallSteps.tap()
+
         // Open the progress chart from the history row.
         previous.tap()
         let done = app.buttons["Done"].firstMatch

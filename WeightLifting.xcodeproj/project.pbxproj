@@ -42,7 +42,7 @@
 		15EF7B471318C3843608C9D2 /* DurationTimerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DurationTimerView.swift; sourceTree = "<group>"; };
 		1EAA0644433DEE3D065D7B2D /* ExercisePickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExercisePickerView.swift; sourceTree = "<group>"; };
 		321120ADA997246CABBF0077 /* WorkoutDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutDetailView.swift; sourceTree = "<group>"; };
-		3C652507B0102D736DF03EB3 /* WeightLifting.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = WeightLifting.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3C652507B0102D736DF03EB3 /* WeightLifting.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WeightLifting.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		52FC6718FCA47C57EBCAFB2E /* ExerciseCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseCard.swift; sourceTree = "<group>"; };
 		8C187E23C18D0DFCECB1BE50 /* WeightLiftingApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeightLiftingApp.swift; sourceTree = "<group>"; };
 		A424478A8372911C03700916 /* CalendarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarView.swift; sourceTree = "<group>"; };
@@ -360,6 +360,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = L69S6CQYQJ;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Lift;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -420,6 +421,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = L69S6CQYQJ;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Lift;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

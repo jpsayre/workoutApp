@@ -33,6 +33,7 @@ struct ExerciseCard: View {
                         set: set,
                         index: index + 1,
                         tracksDuration: entry.tracksDuration,
+                        weightStep: exercise?.usesSmallIncrements == true ? 2.5 : 5,
                         prBaseline: prBaseline,
                         onTimer: { timerSet = set },
                         onDelete: { delete(set) }
@@ -76,6 +77,9 @@ struct ExerciseCard: View {
                 Button("View Progress", systemImage: "chart.xyaxis.line") {
                     showingDetail = true
                 }
+                if !entry.tracksDuration {
+                    Toggle("2.5 lb Steps", isOn: smallIncrementsBinding)
+                }
                 Button("Remove Exercise", systemImage: "trash", role: .destructive) {
                     onRemove()
                 }
@@ -86,7 +90,18 @@ struct ExerciseCard: View {
                     .frame(width: 32, height: 32)
                     .contentShape(Rectangle())
             }
+            .accessibilityIdentifier("exerciseCardMenu")
         }
+    }
+
+    private var smallIncrementsBinding: Binding<Bool> {
+        Binding(
+            get: { exercise?.usesSmallIncrements ?? false },
+            set: { newValue in
+                exercise?.usesSmallIncrements = newValue
+                try? context.save()
+            }
+        )
     }
 
     /// "Last: 185×8 185×8 190×6 · Best: 205 lb" — tap for the chart.
@@ -137,18 +152,18 @@ struct ExerciseCard: View {
 
     private func addSet() {
         let sets = entry.sortedSets
-        // Prefer this session's last set; fall back to the previous session's
-        // set at the same position, then its first set.
+        // Default to the last set entered this session; with none, fall back
+        // to the previous workout (same position, then its first set).
         let previousSets = previousEntry?.sortedSets ?? []
-        let template = sets.last ?? previousSets.first
-        let fromHistory = previousSets.indices.contains(sets.count) ? previousSets[sets.count] : nil
+        let template = sets.last
+            ?? (previousSets.indices.contains(sets.count) ? previousSets[sets.count] : previousSets.first)
         let duration = entry.tracksDuration
 
         let set = SetEntry(
             order: sets.count,
-            weight: fromHistory?.weight ?? template?.weight ?? (duration ? 0 : 45),
-            reps: fromHistory?.reps ?? template?.reps ?? 8,
-            seconds: fromHistory?.seconds ?? template?.seconds ?? (duration ? 30 : 0)
+            weight: template?.weight ?? (duration ? 0 : 45),
+            reps: template?.reps ?? 8,
+            seconds: template?.seconds ?? (duration ? 30 : 0)
         )
         set.workoutExercise = entry
         context.insert(set)
@@ -174,6 +189,7 @@ struct SetRow: View {
     @Bindable var set: SetEntry
     let index: Int
     let tracksDuration: Bool
+    let weightStep: Double
     let prBaseline: Double?
     var onTimer: () -> Void
     var onDelete: () -> Void
@@ -223,7 +239,7 @@ struct SetRow: View {
                 }
             }
 
-            WeightStepper(value: $set.weight)
+            WeightStepper(value: $set.weight, step: weightStep)
             Spacer(minLength: 0)
             if tracksDuration {
                 DurationStepper(value: $set.seconds)
@@ -259,12 +275,13 @@ struct SetRow: View {
 
 struct WeightStepper: View {
     @Binding var value: Double
+    var step: Double = 5
 
     var body: some View {
         StepperShell(
             label: "lb",
-            onMinus: { value = max(0, value - 5) },
-            onPlus: { value = min(2000, value + 5) }
+            onMinus: { value = max(0, value - step) },
+            onPlus: { value = min(2000, value + step) }
         ) {
             TextField("0", value: $value, format: .number.precision(.fractionLength(0...1)))
                 .keyboardType(.decimalPad)

@@ -27,6 +27,8 @@ final class Exercise {
     /// Duration-based exercises (plank holds, carries) log seconds instead
     /// of reps. Default keeps existing stores migrating cleanly.
     var tracksDuration: Bool = false
+    /// Steps the weight +/- in 2.5 lb instead of 5 lb (small dumbbell jumps).
+    var usesSmallIncrements: Bool = false
 
     @Relationship(deleteRule: .cascade, inverse: \WorkoutExercise.exercise)
     var entries: [WorkoutExercise] = []

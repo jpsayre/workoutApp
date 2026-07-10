@@ -152,6 +152,15 @@ struct ExerciseDetailView: View {
                         exercise.tracksDuration.toggle()
                         try? context.save()
                     }
+                    if !tracksDuration {
+                        Toggle("2.5 lb Steps", isOn: Binding(
+                            get: { exercise.usesSmallIncrements },
+                            set: { newValue in
+                                exercise.usesSmallIncrements = newValue
+                                try? context.save()
+                            }
+                        ))
+                    }
                     Button("Delete Exercise", systemImage: "trash", role: .destructive) {
                         showingDeleteConfirm = true
                     }
