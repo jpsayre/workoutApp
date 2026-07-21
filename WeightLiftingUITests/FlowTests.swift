@@ -337,8 +337,10 @@ final class FlowTests: XCTestCase {
         sleep(1)
         snap("16-timer-ready")
 
-        // Run for a moment, pause, and log the elapsed time to the set.
+        // Starting first runs a 5s get-ready lead-in.
         startButton.tap()
+        XCTAssertTrue(app.staticTexts["Get ready…"].waitForExistence(timeout: 3))
+        snap("16b-lead-in")
 
         // First start on a fresh install triggers the notification
         // permission alert; allow it so the chime backup can schedule.
@@ -348,10 +350,13 @@ final class FlowTests: XCTestCase {
             allow.tap()
         }
 
+        // Wait through the lead-in for the hold to begin, run a couple of
+        // seconds, then pause and log the elapsed time to the set.
+        let pauseButton = app.buttons["Pause"].firstMatch
+        XCTAssertTrue(pauseButton.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Hold…"].waitForExistence(timeout: 5))
         sleep(2)
         snap("17-timer-running")
-        let pauseButton = app.buttons["Pause"].firstMatch
-        XCTAssertTrue(pauseButton.waitForExistence(timeout: 5))
         pauseButton.tap()
         let save = app.buttons["saveElapsed"].firstMatch
         XCTAssertTrue(save.waitForExistence(timeout: 5))

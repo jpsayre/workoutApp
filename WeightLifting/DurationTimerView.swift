@@ -17,6 +17,8 @@ struct DurationTimerView: View {
 
     /// Non-nil while counting down; wall-clock based so backgrounding is safe.
     @State private var endDate: Date?
+    /// Non-nil during the 5s get-ready lead-in before the hold starts.
+    @State private var leadInEndDate: Date?
     /// Non-nil while paused mid-countdown.
     @State private var pausedRemaining: TimeInterval?
     @State private var completed = false
@@ -24,6 +26,8 @@ struct DurationTimerView: View {
     @State private var now = Date()
 
     private let tick = Timer.publish(every: 0.1, on: .main, in: .common).autoconnect()
+
+    private let leadIn: TimeInterval = 5
 
     private var goal: TimeInterval { TimeInterval(max(set.seconds, 5)) }
 
@@ -33,11 +37,18 @@ struct DurationTimerView: View {
         return pausedRemaining ?? goal
     }
 
+    private var leadInRemaining: TimeInterval {
+        guard let leadInEndDate else { return 0 }
+        return max(0, leadInEndDate.timeIntervalSince(now))
+    }
+
     private var isRunning: Bool { endDate != nil }
+    private var isLeadingIn: Bool { leadInEndDate != nil }
     private var elapsed: TimeInterval { goal - remaining }
     private var progress: Double { goal > 0 ? min(1, elapsed / goal) : 0 }
 
     private var display: String {
+        if isLeadingIn { return "\(Int(leadInRemaining.rounded(.up)))" }
         let secs = Int(remaining.rounded(.up))
         return String(format: "%d:%02d", secs / 60, secs % 60)
     }
@@ -58,7 +69,7 @@ struct DurationTimerView: View {
                 controls
 
                 Toggle(isOn: $chimeEnabled) {
-                    Label("Chime at zero", systemImage: chimeEnabled ? "speaker.wave.2.fill" : "speaker.slash.fill")
+                    Label("Chime at start & end", systemImage: chimeEnabled ? "speaker.wave.2.fill" : "speaker.slash.fill")
                         .font(.subheadline)
                 }
                 .accessibilityIdentifier("chimeToggle")
@@ -72,16 +83,23 @@ struct DurationTimerView: View {
             }
         }
         .onReceive(tick) { date in
-            guard isRunning else { return }
+            guard isRunning || isLeadingIn else { return }
             now = date
+            if let leadInEnd = leadInEndDate {
+                if date >= leadInEnd {
+                    beginHold(from: leadInEnd)
+                }
+                return
+            }
             if remaining <= 0 {
                 complete()
             }
         }
         .onChange(of: chimeEnabled) {
-            guard isRunning else { return }
+            guard isRunning || isLeadingIn else { return }
             if chimeEnabled {
-                TimerNotifier.schedule(after: remaining, body: "\(exerciseName) — goal reached")
+                let delay = isLeadingIn ? leadInRemaining + (pausedRemaining ?? goal) : remaining
+                TimerNotifier.schedule(after: delay, body: "\(exerciseName) — goal reached")
             } else {
                 TimerNotifier.cancel()
             }
@@ -116,9 +134,9 @@ struct DurationTimerView: View {
                 Text(display)
                     .font(.system(size: 48, weight: .semibold, design: .rounded))
                     .monospacedDigit()
-                Text(completed ? "Done!" : isRunning ? "Hold…" : "Ready")
+                Text(completed ? "Done!" : isLeadingIn ? "Get ready…" : isRunning ? "Hold…" : "Ready")
                     .font(.subheadline)
-                    .foregroundStyle(completed ? .green : .secondary)
+                    .foregroundStyle(completed ? .green : isLeadingIn ? .orange : .secondary)
             }
         }
         .frame(width: 200, height: 200)
@@ -129,19 +147,26 @@ struct DurationTimerView: View {
             Button {
                 if completed {
                     dismiss()
+                } else if isLeadingIn {
+                    cancelLeadIn()
                 } else if isRunning {
                     pause()
                 } else {
                     start()
                 }
             } label: {
-                Text(completed ? "Done" : isRunning ? "Pause" : pausedRemaining == nil ? "Start" : "Resume")
-                    .font(.headline)
-                    .frame(maxWidth: 240)
-                    .padding(.vertical, 6)
+                Text(
+                    completed ? "Done"
+                        : isLeadingIn ? "Cancel"
+                        : isRunning ? "Pause"
+                        : pausedRemaining == nil ? "Start" : "Resume"
+                )
+                .font(.headline)
+                .frame(maxWidth: 240)
+                .padding(.vertical, 6)
             }
             .buttonStyle(.borderedProminent)
-            .tint(completed ? .green : accent)
+            .tint(completed ? .green : isLeadingIn ? .orange : accent)
 
             HStack(spacing: 16) {
                 if elapsed > 0 || completed {
@@ -160,15 +185,40 @@ struct DurationTimerView: View {
         }
     }
 
+    /// Start = a 5s get-ready lead-in; the hold itself begins when it ends.
     private func start() {
         completed = false
-        let duration = pausedRemaining ?? goal
         now = Date()
-        endDate = now.addingTimeInterval(duration)
-        pausedRemaining = nil
+        leadInEndDate = now.addingTimeInterval(leadIn)
         if chimeEnabled {
-            TimerNotifier.schedule(after: duration, body: "\(exerciseName) — goal reached")
+            TimerNotifier.schedule(
+                after: leadIn + (pausedRemaining ?? goal),
+                body: "\(exerciseName) — goal reached"
+            )
         }
+    }
+
+    /// Lead-in finished: chime "go", start the hold anchored to the lead-in's
+    /// end so time spent backgrounded is counted correctly.
+    private func beginHold(from leadInEnd: Date) {
+        let duration = pausedRemaining ?? goal
+        leadInEndDate = nil
+        pausedRemaining = nil
+        endDate = leadInEnd.addingTimeInterval(duration)
+        if chimeEnabled {
+            AudioServicesPlaySystemSound(1103)
+        }
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        if remaining <= 0 {
+            complete(silently: true)
+        }
+    }
+
+    /// Cancel the lead-in; pausedRemaining was left untouched, so this simply
+    /// returns to the Ready/Resume state it started from.
+    private func cancelLeadIn() {
+        leadInEndDate = nil
+        TimerNotifier.cancel()
     }
 
     private func pause() {
@@ -179,6 +229,7 @@ struct DurationTimerView: View {
 
     private func reset() {
         endDate = nil
+        leadInEndDate = nil
         pausedRemaining = nil
         completed = false
         TimerNotifier.cancel()
